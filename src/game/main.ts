@@ -5,7 +5,10 @@ import { MainMenu } from './scenes/MainMenu';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from './scenes/Preloader';
 import { BattleRoyale } from './scenes/BattleRoyale';
+
 import * as Phaser from 'phaser';
+
+
 
 // ... các import scene giữ nguyên
 
@@ -33,7 +36,8 @@ const config: Phaser.Types.Core.GameConfig = {
         MainGame,
         GameOver,
         BattleRoyale,
-    ],
+    ]
+    
 };
 
 const StartGame = (parent: string) => {

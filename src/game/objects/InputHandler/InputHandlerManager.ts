@@ -29,4 +29,7 @@ export class InputHandlerManager<TContext>{
             this.currentInputHandler.onEnter();
         }
     }
+    public getCurrentId(): string {
+    return this.currentInputHandler?.id ?? "";
+}
 }
