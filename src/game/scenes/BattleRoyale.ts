@@ -17,6 +17,7 @@ import { DropListView } from "../objects/DropList";
 import { LootInput } from "../objects/InputHandler/LootInput";
 import { HotBar } from "../objects/HotBar";
 import { ItemDragController } from "../objects/ItemDragController";
+import { UseItemInput } from "../objects/InputHandler/UseItemInput";
 
 export class BattleRoyale extends Scene {
   worldContainer!: GameObjects.Container;
@@ -34,7 +35,7 @@ export class BattleRoyale extends Scene {
   client!: Client;
   room!: Room<MyRoomState>;
   chestSpritePool!: ChestSpritePool;
-  inputHandlerManager!: InputHandlerManager<BattleRoyale>;
+  inputHandlerManager!: InputHandlerManager<any>;
   dropList!: DropListView;
   hotBar!: HotBar;
   itemDragController!: ItemDragController; // Bộ điều khiển kéo thả item
@@ -218,6 +219,15 @@ export class BattleRoyale extends Scene {
     xKey?.on("down", () => {
       this.inputHandlerManager.exitcurrentHandler();
     });
+    const hotbarKeys = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
+
+  hotbarKeys.forEach((keyName, index) => {
+    this.input.keyboard?.on(`keydown-${keyName}`,()=>
+    {
+        this.inputHandlerManager.changeInputHandler(new UseItemInput('useitem',{scene:this,index:index},this.inputHandlerManager));
+    })
+    
+  });
   }
 
   initChestSpritePool() {
