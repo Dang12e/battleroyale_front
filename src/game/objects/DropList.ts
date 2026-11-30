@@ -15,6 +15,12 @@ export class DropListView {
   private readonly rows: DropRowObject[] = [];
   private isOpen = false;
 
+  // Lưu tọa độ ô đang mở để khi server thêm/xóa đồ tại ô này thì vẽ lại ngay
+  private currentCell: { gx: number; gy: number } | null = null;
+
+  // Callback báo cho ItemDragController khi người chơi nhấn giữ 1 dòng item
+  public onItemDragStart?: (item: ItemState, pointer: Phaser.Input.Pointer) => void;
+
   private readonly x = 24;
   private readonly y = 100;
   private readonly rowHeight = 40;
@@ -37,9 +43,11 @@ export class DropListView {
     this.root.add(this.panelBg);
   }
 
-  public onEnter(gx: number, gy: number, items:Array<ItemState>): void {
+  // Mở (hoặc vẽ lại) bảng danh sách đồ tại ô (gx, gy)
+  public onEnter(gx: number, gy: number, items: Array<ItemState>): void {
     this.clearCreatedObjects();
     this.isOpen = true;
+    this.currentCell = { gx, gy };
 
     if (items.length === 0) {
       const emptyLabel = this.scene.add.text(
@@ -68,31 +76,43 @@ export class DropListView {
 
   public onExit(): void {
     this.isOpen = false;
+    this.currentCell = null;
     this.clearCreatedObjects();
     this.root.setVisible(false);
-    console.log("lootexit");
   }
 
   public getIsOpen(): boolean {
     return this.isOpen;
   }
 
+  public getCurrentCell(): { gx: number; gy: number } | null {
+    return this.currentCell;
+  }
+
   private createRow(item: ItemState, rowY: number): DropRowObject {
     const container = this.scene.add.container(this.x, rowY);
 
+    // Cho phép tương tác chuột trên nền của dòng -> nhấn giữ sẽ báo cho ItemDragController
     const bg = this.scene.add
       .rectangle(0, 0, 204, this.rowHeight, 0x1e2530, 0.95)
       .setOrigin(0, 0)
-      .setStrokeStyle(1, 0x4b586e, 1).
-      setInteractive({cursor: 'grab',draggable:true});
-    
+      .setStrokeStyle(1, 0x4b586e, 1)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", (pointer: Phaser.Input.Pointer) => {
+        this.onItemDragStart?.(item, pointer);
+      });
+
+    // Nếu chưa preload icon riêng của itemTypeId thì dùng tạm ảnh 'chest' để không bị ô xanh lỗi
+    const textureKey = this.scene.textures.exists(item.itemTypeId)
+      ? item.itemTypeId
+      : "chest";
 
     const icon = this.scene.add
-      .image(20, this.rowHeight / 2, item.itemTypeId)
+      .image(20, this.rowHeight / 2, textureKey)
       .setDisplaySize(24, 24);
 
     const text = this.scene.add
-      .text(40, this.rowHeight / 2, `${item.itemTypeId} durability:${item.durability}`, {
+      .text(40, this.rowHeight / 2, `${item.itemTypeId} (${item.durability})`, {
         fontSize: "14px",
         color: "#f8fafc",
       })

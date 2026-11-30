@@ -1,31 +1,25 @@
 import { BattleRoyale } from "../../scenes/BattleRoyale";
 import { InputHandler } from "./InputHandler";
 
-export class LootInput extends InputHandler<BattleRoyale>{
-    private onDragHandler: (pointer:Phaser.Input.Pointer,gameObject:Phaser.GameObjects.Rectangle,dragX:number,dragY:number)=>void;
-    private onDropHandler:()=>void;
-    private icon: Phaser.GameObjects.Sprite;
-    public onEnter(): void {
+export class LootInput extends InputHandler<BattleRoyale> {
+  public onEnter(): void {
+    const playergridPos = this.context.player.gridPos;
+    const items = this.context.gridData.getCell(
+      playergridPos.x,
+      playergridPos.y
+    )?.itemsList;
 
-        const playergridPos=this.context.player.gridPos;
-        const input=this.context.input;
-        const items=this.context.gridData.getCell(playergridPos.x,playergridPos.y)?.itemsList;
-        if(items)
-        {
-          this.context.dropList.onEnter(playergridPos.x,playergridPos.y,items);
-        }
-        this.onDragHandler=(pointer:Phaser.Input.Pointer,gameObject:Phaser.GameObjects.Rectangle,dragX:number,dragY:number)=>
-        {
-           gameObject.x=dragX;
-             gameObject.y=dragY;
-        }
-
-        input.on('drag',this.onDragHandler);
-    }
-    public onExit(): void {
-        this.context.dropList.onExit();
-        this.context.input.setDefaultCursor('default');
-        this.context.input.off('drag',this.onDragHandler);
+    if (items) {
+      this.context.dropList.onEnter(playergridPos.x, playergridPos.y, items);
     }
 
+    // Bật chế độ kéo thả giữa DropList và HotBar
+    this.context.itemDragController.setEnabled(true);
+  }
+
+  public onExit(): void {
+    // Tắt kéo thả (hủy ghost nếu đang kéo dở) rồi đóng bảng DropList
+    this.context.itemDragController.setEnabled(false);
+    this.context.dropList.onExit();
+  }
 }
