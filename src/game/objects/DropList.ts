@@ -83,7 +83,9 @@ export class DropListView {
     const bg = this.scene.add
       .rectangle(0, 0, 204, this.rowHeight, 0x1e2530, 0.95)
       .setOrigin(0, 0)
-      .setStrokeStyle(1, 0x4b586e, 1);
+      .setStrokeStyle(1, 0x4b586e, 1).
+      setInteractive({cursor: 'grab',draggable:true});
+    
 
     const icon = this.scene.add
       .image(20, this.rowHeight / 2, item.itemTypeId)
@@ -95,8 +97,9 @@ export class DropListView {
         color: "#f8fafc",
       })
       .setOrigin(0, 0.5);
-
+    
     container.add([bg, icon, text]);
+    
     return { container, bg, icon, text };
   }
 

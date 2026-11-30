@@ -15,6 +15,7 @@ import { TilemapHelper } from '../../helpers/TileMapHelper';
 import { DropListView } from '../objects/DropList';
 import { LootInput } from '../objects/InputHandler/LootInput';
 import {HotBar} from '../objects/HotBar';
+import { RexDropListView } from '../objects/RexDropList';
 
 export class BattleRoyale extends Scene {
     worldContainer!: GameObjects.Container;
@@ -33,7 +34,7 @@ export class BattleRoyale extends Scene {
     room:Room<MyRoomState>;
     chestSpritePool!: ChestSpritePool;
     inputHandlerManager!: InputHandlerManager<BattleRoyale>;
-    dropList!:DropListView;
+    dropList!:RexDropListView;
     hotBar!:HotBar;
     
     
@@ -283,7 +284,7 @@ export class BattleRoyale extends Scene {
     }
     initDropList()
     {
-        this.dropList=new DropListView(this,30,this.uiContainer);
+        this.dropList=new RexDropListView(this);
     }
 
     initHotBar(){

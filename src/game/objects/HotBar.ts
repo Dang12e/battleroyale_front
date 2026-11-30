@@ -105,4 +105,9 @@ export class HotBar {
       }
     }
 }
+
+public getSlotByIndex(index:number) :ItemState| null
+{
+ return this.slots[index];
+}
 }
