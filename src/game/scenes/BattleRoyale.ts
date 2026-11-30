@@ -1,388 +1,274 @@
-import { Scene, Input, Cameras, GameObjects, Scale, Scenes } from "phaser";
+import{Scene,Input,Cameras,GameObjects,Scale,Scenes} from 'phaser';
 import { CameraController } from "../objects/CameraController";
 import { GridData } from "../objects/GridData";
 import { GridHoverRenderer } from "../objects/GridHoverRenderer";
-import { Client, Room, Callbacks } from "@colyseus/sdk";
+import { Client, Room,Callbacks } from "@colyseus/sdk";
 import { Player } from "../objects/Presentation/Player";
-import { ChestSpritePool } from "../objects/ObjPools/ChestSpritePool";
-import { DefaultPlayerStats } from "../../schemas/PlayerState";
-import { MyRoomState } from "../../schemas/MyRoomState";
-import { ItemState } from "../../schemas/ItemState";
-import { RangeOverlay } from "../objects/RangeOverlay";
-import { InputHandlerManager } from "../objects/InputHandler/InputHandlerManager";
-import { MoveInput } from "../objects/InputHandler/MoveInput";
-import { DefaultInputHandler } from "../objects/InputHandler/DefaultInputHandler";
-import { TilemapHelper } from "../../helpers/TileMapHelper";
-import { DropListView } from "../objects/DropList";
-import { LootInput } from "../objects/InputHandler/LootInput";
-import { HotBar } from "../objects/HotBar";
-import { ItemDragController } from "../objects/ItemDragController";
-import { UseItemInput } from "../objects/InputHandler/UseItemInput";
+import { ChestSpritePool } from '../objects/ObjPools/ChestSpritePool';
+import { DefaultPlayerStats, PlayerState } from '../../schemas/PlayerState';
+import { MyRoomState } from '../../schemas/MyRoomState';
+import { RangeOverlay } from '../objects/RangeOverlay';
+import { InputHandlerManager } from '../objects/InputHandler/InputHandlerManager';
+import { MoveData, MoveInput } from '../objects/InputHandler/MoveInput';
+import { DefaultInputHandler } from '../objects/InputHandler/DefaultInputHandler';
+import { DropListView } from '../objects/DropList';
+import { LootInput } from '../objects/InputHandler/LootInput';
+import {HotBar} from '../objects/HotBar';
+import { StatusPanel } from '../objects/StatusPanel';
+import { PIXEL_SCALE } from '../art/PixelArt';
 
 export class BattleRoyale extends Scene {
-  worldContainer!: GameObjects.Container;
-  uiContainer!: GameObjects.Container;
-  mapContainer!: GameObjects.Container;
-  chestContainer!: GameObjects.Container;
-  playerContainer!: GameObjects.Container;
-  overlayContainer!: GameObjects.Container;
-  uiCamera!: Cameras.Scene2D.Camera;
-  player!: Player;
-  cameraController!: CameraController;
-  gridData!: GridData;
-  hoverRenderer!: GridHoverRenderer;
-  rangeOverlay!: RangeOverlay;
-  client!: Client;
-  room!: Room<MyRoomState>;
-  chestSpritePool!: ChestSpritePool;
-  inputHandlerManager!: InputHandlerManager<any>;
-  dropList!: DropListView;
-  hotBar!: HotBar;
-  itemDragController!: ItemDragController; // Bộ điều khiển kéo thả item
+    worldContainer!: GameObjects.Container;
+    uiContainer!: GameObjects.Container;
+    mapContainer!: GameObjects.Container;
+    chestContainer!: GameObjects.Container;
+    playerContainer!: GameObjects.Container;
+    overlayContainer!: GameObjects.Container;
+    uiCamera!: Cameras.Scene2D.Camera;
+    player!: Player;
+    cameraController!: CameraController;
+    gridData!: GridData;
+    hoverRenderer!:GridHoverRenderer;
+    rangeOverlay!:RangeOverlay;
+    client:Client;
+    room:Room<MyRoomState>;
+    chestSpritePool!: ChestSpritePool;
+    inputHandlerManager!: InputHandlerManager<BattleRoyale>;
+    dropList!:DropListView;
+    hotBar!:HotBar;
+    statusPanel!:StatusPanel;
 
-  constructor() {
-    super("BattleRoyale");
-  }
 
-  preload() {
-    this.load.image("player", "assets/PNG/Players/Tiles/tile_0000.png");
-    this.load.image("chest", "assets/PNG/Tiles/Tiles/tile_0216.png");
-    this.load.spritesheet(
-      "maptiles",
-      "public/assets/PNG/Tiles/Tilemap/tilemap_packed.png",
-      { frameWidth: 16, frameHeight: 16 }
-    );
-    this.load.image("AK36", "/assets/PNG/Weapons/Tiles/tile_0005.png");
-    this.load.image("Kelvet", "/assets/PNG/Armor/kevlar_24x24.png");
-    this.load.image("Medkit","/assets/PNG/MedKit/medkit_24x24.png");
-  }
 
-  create() {
-    this.initMap();
-    this.initPlayer();
-    this.initCameraAndContainers();
-
-    this.initChestSpritePool();
-    this.initColyseusCallback();
-    this.initInputHandlerManager();
-    this.initHotBar();
-    this.initDropList();
-    // Khởi tạo ItemDragController SAU khi đã có hotBar và dropList
-    this.itemDragController = new ItemDragController(this);
-    this.initInput();
-
-    this.hoverRenderer = new GridHoverRenderer(
-      this,
-      this.gridData,
-      this.overlayContainer
-    );
-    this.rangeOverlay = new RangeOverlay(
-      this,
-      this.gridData.cellSize,
-      15,
-      this.overlayContainer
-    );
-    this.refreshCameraIgnores();
-  }
-
-  private refreshCameraIgnores() {
-    this.cameras.main.ignore(this.uiContainer);
-    this.uiCamera.ignore(this.worldContainer);
-  }
-
-  private initCameraAndContainers() {
-    this.worldContainer = this.add.container(0, 0).setName("worldContainer");
-    this.mapContainer = this.add.container(0, 0).setName("mapContainer");
-    this.chestContainer = this.add.container(0, 0).setName("chestContainer");
-    this.playerContainer = this.add.container(0, 0).setName("playerContainer");
-    this.overlayContainer = this.add.container(0, 0).setName("overlayContainer");
-    this.worldContainer.add([
-      this.mapContainer,
-      this.chestContainer,
-      this.playerContainer,
-      this.overlayContainer,
-    ]);
-    this.uiContainer = this.add.container(0, 0).setName("uiContainer");
-
-    const worldCamera = this.cameras.main;
-    this.uiCamera = this.cameras.add(
-      0,
-      0,
-      this.scale.width,
-      this.scale.height,
-      false,
-      "uiCamera"
-    );
-    worldCamera.ignore(this.uiContainer);
-    this.uiCamera.ignore(this.worldContainer);
-
-    this.playerContainer.add(this.player);
-
-    const cellSize = this.gridData.cellSize;
-    const worldWidth = cellSize * this.gridData.width;
-    const worldHeight = cellSize * this.gridData.height;
-    this.cameraController = new CameraController(this, {
-      minZoom: 0.5,
-      maxZoom: 2.5,
-      zoomStep: 0.1,
-      edgeMargin: 20,
-      panSpeed: 300,
-      worldWidth,
-      worldHeight,
-    });
-    this.cameraController.centerOn(this.player.x, this.player.y);
-
-    const resizeUiCamera = (gameSize: Phaser.Structs.Size) => {
-      this.uiCamera.setViewport(0, 0, gameSize.width, gameSize.height);
-    };
-    this.scale.on(Scale.Events.RESIZE, resizeUiCamera);
-    this.events.once(Scenes.Events.SHUTDOWN, () => {
-      this.scale.off(Scale.Events.RESIZE, resizeUiCamera);
-    });
-  }
-
-  update(_time: number, delta: number): void {
-    this.cameraController.update(delta);
-    const mouseWorld = this.cameraController.getPointerWorldPosition();
-    this.hoverRenderer.updateHover(mouseWorld.x, mouseWorld.y);
-  }
-
-  initInputHandlerManager() {
-    this.inputHandlerManager = new InputHandlerManager();
-    const defaultInput = new DefaultInputHandler(
-      "default",
-      this,
-      this.inputHandlerManager
-    );
-    this.inputHandlerManager.init(defaultInput, defaultInput);
-  }
-
-  async initMap() {
-    this.gridData = new GridData({
-      offsetX: 0,
-      offsetY: 0,
-      width: 90,
-      height: 90,
-      cellSize: 24,
-    });
-    const tilemaphelper = new TilemapHelper(this);
-    const data = await tilemaphelper.loadJsonGrid(
-      "public/assets/json/ground.json"
-    );
-    const layer = tilemaphelper.createTileLayer(data, "maptiles", 16, 0, 1.5);
-    if (layer) {
-      this.mapContainer.add(layer);
-      this.refreshCameraIgnores();
+    constructor() {
+        super('BattleRoyale');
     }
-  }
 
-  initPlayer() {
-    const cellSize = this.gridData.cellSize;
-    this.player = new Player(
-      this,
-      0 * cellSize + cellSize / 2,
-      0 * cellSize + cellSize / 2,
-      100,
-      "player"
-    );
-  }
+    // Texture nhân vật, rương, icon được sinh bằng code trong Boot (registerPixelArt), không cần preload ảnh.
 
-  initInput() {
-    const AKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.A);
-    AKey?.on("down", () => {
-      this.cameraController.setZoom(1);
-      this.cameraController.centerOn(this.player.x, this.player.y);
-    });
+    create() {
+       this.initMap();
+       this.initPlayer();
+       this.initCameraAndContainers();
+       this.statusPanel=new StatusPanel(this,this.uiContainer);
 
-    const qKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.Q);
-    qKey?.on("down", () => {
-      this.cameraController.setZoom(1);
-      this.cameraController.centerOn(this.player.x, this.player.y);
-      this.inputHandlerManager.changeInputHandler(
-        new MoveInput("move", this, this.inputHandlerManager)
-      );
-    });
+       this.initChestSpritePool();
+       this.initColyseusCallback();
+       this.initInputHandlerManager();
+       this.initHotBar();
+       this.initDropList();
+       this.initInput();
+       this.hoverRenderer=new GridHoverRenderer(this,this.gridData,this.overlayContainer);
+       this.rangeOverlay=new RangeOverlay(this,this.gridData.cellSize,15,this.overlayContainer);
+       this.refreshCameraIgnores();
 
-    // Phím E: Bật/Tắt chế độ Loot (mở bảng đồ dưới chân + bật kéo thả)
-    const eKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.E);
-    eKey?.on("down", () => {
-      if (this.inputHandlerManager.getCurrentId() === "loot") {
-        this.inputHandlerManager.exitcurrentHandler();
-        return;
-      }
-      this.inputHandlerManager.changeInputHandler(
-        new LootInput("loot", this, this.inputHandlerManager)
-      );
-    });
+    }
 
-    const xKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.X);
-    xKey?.on("down", () => {
-      this.inputHandlerManager.exitcurrentHandler();
-    });
-    const hotbarKeys = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE'];
-
-  hotbarKeys.forEach((keyName, index) => {
-    this.input.keyboard?.on(`keydown-${keyName}`,()=>
+    private refreshCameraIgnores()
     {
-        this.inputHandlerManager.changeInputHandler(new UseItemInput('useitem',{scene:this,index:index},this.inputHandlerManager));
-    })
-    
-  });
-  }
+        this.cameras.main.ignore(this.uiContainer);
+        this.uiCamera.ignore(this.worldContainer);
+    }
 
-  initChestSpritePool() {
-    this.chestSpritePool = new ChestSpritePool(
-      this,
-      "chest",
-      5,
-      0,
-      this.chestContainer
-    );
-    this.refreshCameraIgnores();
-  }
+    private initCameraAndContainers()
+    {
+        this.worldContainer=this.add.container(0,0).setName('worldContainer');
+        this.mapContainer=this.add.container(0,0).setName('mapContainer');
+        this.chestContainer=this.add.container(0,0).setName('chestContainer');
+        this.playerContainer=this.add.container(0,0).setName('playerContainer');
+        this.overlayContainer=this.add.container(0,0).setName('overlayContainer');
+        this.worldContainer.add([
+            this.mapContainer,
+            this.chestContainer,
+            this.playerContainer,
+            this.overlayContainer,
+        ]);
+        this.mapContainer.add(this.add.image(0,0,'ground').setOrigin(0).setScale(PIXEL_SCALE));
+        this.uiContainer=this.add.container(0,0).setName('uiContainer');
 
-  async initColyseusCallback() {
-    try {
-      this.client = new Client("ws://localhost:2567");
-      this.room = await this.client.joinOrCreate<MyRoomState>("my_room");
+        const worldCamera=this.cameras.main;
+        this.uiCamera=this.cameras.add(0,0,this.scale.width,this.scale.height,false,'uiCamera');
+        worldCamera.ignore(this.uiContainer);
+        this.uiCamera.ignore(this.worldContainer);
 
-      this.room.onMessage("welcome", (payload) => {
-        console.log("Received welcome:", payload);
-      });
+        this.playerContainer.add(this.player);
 
-      
-      this.room.onMessage(
-        "inventorychange",
-        (payload: { index: number; item: ItemState }) => {
-          const item =
-            payload.item && payload.item.itemId !== "none" ? payload.item : null;
-          this.hotBar.setSlot(payload.index, item);
-        }
-      );
+        const cellSize=this.gridData.cellSize;
+        const worldWidth=cellSize*this.gridData.width;
+        const worldHeight=cellSize*this.gridData.height;
+        this.cameraController=new CameraController(this,{
+            minZoom:0.5,
+            maxZoom:2.5,
+            zoomStep:0.1,
+            edgeMargin:20,
+            panSpeed:300,
+            worldWidth,
+            worldHeight,
+        });
+        this.cameraController.centerOn(this.player.x,this.player.y);
 
-      const callbacks = Callbacks.get(this.room);
-      const cellSize = this.gridData.cellSize;
-
-      callbacks.onAdd("players", (player, sessionID) => {
-        if (sessionID === this.room.sessionId) {
-          this.player.setPosition(
-            player.x * cellSize + cellSize / 2,
-            player.y * cellSize + cellSize / 2
-          );
-          this.player.gridPos.x = player.x;
-          this.player.gridPos.y = player.y;
-          this.gridData.getCell(player.x, player.y)?.setPlayer(this.player);
-          this.player.healthBar.setHealth(player.hp);
-
-          const onLocalPlayerMoved = () => {
-            this.gridData
-              .getCell(this.player.gridPos.x, this.player.gridPos.y)
-              ?.removePlayer();
-            this.gridData.getCell(player.x, player.y)?.setPlayer(this.player);
-            this.player.setPosition(
-              player.x * cellSize + cellSize / 2,
-              player.y * cellSize + cellSize / 2
-            );
-            this.player.gridPos.x = player.x;
-            this.player.gridPos.y = player.y;
-
-            
-            if (this.inputHandlerManager.getCurrentId() === "loot") {
-              this.inputHandlerManager.exitcurrentHandler();
-            }
-          };
-
-          callbacks.listen(player, "x", onLocalPlayerMoved);
-          callbacks.listen(player, "y", onLocalPlayerMoved);
-          callbacks.listen(player, "hp", () => {
-            this.player.healthBar.setHealth(player.hp);
-          });
-          return;
-        }
-
-        const newplayer = new Player(
-          this,
-          player.x * cellSize + cellSize / 2,
-          player.y * cellSize + cellSize / 2,
-          DefaultPlayerStats.stats[3],
-          "player"
-        );
-        this.playerContainer.add(newplayer);
-        this.refreshCameraIgnores();
-        newplayer.gridPos.x = player.x;
-        newplayer.gridPos.y = player.y;
-        this.gridData.getCell(player.x, player.y)?.setPlayer(newplayer);
-        newplayer.healthBar.setHealth(player.hp);
-
-        const onOtherPlayerMoved = () => {
-          this.gridData
-            .getCell(newplayer.gridPos.x, newplayer.gridPos.y)
-            ?.removePlayer();
-          this.gridData.getCell(player.x, player.y)?.setPlayer(newplayer);
-          newplayer.gridPos.x = player.x;
-          newplayer.gridPos.y = player.y;
-          newplayer.setPosition(
-            player.x * cellSize + cellSize / 2,
-            player.y * cellSize + cellSize / 2
-          );
+        const resizeUiCamera=(gameSize: Phaser.Structs.Size)=>
+        {
+            this.uiCamera.setViewport(0,0,gameSize.width,gameSize.height);
         };
-
-        callbacks.listen(player, "x", onOtherPlayerMoved);
-        callbacks.listen(player, "y", onOtherPlayerMoved);
-        callbacks.listen(player, "hp", () => {
-          newplayer.healthBar.setHealth(player.hp);
+        this.scale.on(Scale.Events.RESIZE,resizeUiCamera);
+        this.events.once(Scenes.Events.SHUTDOWN,()=>
+        {
+            this.scale.off(Scale.Events.RESIZE,resizeUiCamera);
         });
-        callbacks.onRemove("players", (_removedPlayer, removedId) => {
-          if (removedId === sessionID) {
-            this.gridData
-              .getCell(newplayer.gridPos.x, newplayer.gridPos.y)
-              ?.removePlayer();
-            newplayer.destroy();
-          }
+    }
+
+    update(time: number, delta: number): void {
+        this.cameraController.update(delta);
+        const mouseWorld = this.cameraController.getPointerWorldPosition();
+        this.hoverRenderer.updateHover(mouseWorld.x, mouseWorld.y);
+    }
+
+    initInputHandlerManager()
+    {
+        this.inputHandlerManager=new InputHandlerManager();
+        const defaultInput=new DefaultInputHandler("default",this,this.inputHandlerManager);
+        this.inputHandlerManager.init(defaultInput,defaultInput);
+    }
+
+    initMap()
+    {
+        // Ảnh nền ground.png được xuất sẵn từ ground.json (npm run art:export) và nạp ở Boot
+        this.gridData = new GridData({
+    offsetX: 0,
+    offsetY: 0,
+    width: 90,
+    height: 90,
+    cellSize: 24,});
+    }
+
+
+    initPlayer()
+    {
+      const cellSize=this.gridData.cellSize;
+      this.player = new Player(this,0*cellSize+cellSize/2,0*cellSize+cellSize/2,100,'ally');
+    }
+    initInput()
+    {
+     const AKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.A);
+        AKey?.on('down',()=>
+        {
+            this.cameraController.setZoom(1);
+            this.cameraController.centerOn(this.player.x,this.player.y);
+            
+            console.log("snap");
+        })
+     const qKey=this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.Q);
+     qKey?.on('down',()=>{
+        this.cameraController.setZoom(1);
+        this.cameraController.centerOn(this.player.x,this.player.y);
+        
+        this.inputHandlerManager.changeInputHandler(new MoveInput("move",this,this.inputHandlerManager));
+     })
+     const eKey=this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.E);
+     eKey?.on('down',()=>{
+          this.inputHandlerManager.changeInputHandler(new LootInput('loot',this,this.inputHandlerManager));
+     })
+
+     const xKey=this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.X);
+     xKey?.on('down',()=>{
+        this.inputHandlerManager.changeInputHandler(new DefaultInputHandler("default",this,this.inputHandlerManager));
+     })
+
+     
+    }
+    initChestSpritePool()
+    {
+       this.chestSpritePool=new ChestSpritePool(this,'chest',5,0,this.chestContainer,PIXEL_SCALE);
+       this.refreshCameraIgnores();
+    }
+
+    async initColyseusCallback()
+    {
+        try{
+        this.client=new Client("ws://localhost:2567");
+        this.room= await this.client.joinOrCreate<MyRoomState>("my_room");
+        this.room.onMessage("welcome", (payload) => {
+  console.log("Received welcome:", payload);
+});
+        const callbacks=Callbacks.get(this.room);
+        const cellSize =this.gridData.cellSize;
+        const toWorld=(g:number)=>g*cellSize+cellSize/2;
+        const views=new Map<string,Player>();
+        callbacks.onAdd('players',(player,sessionID)=>
+        {
+            const isMe=sessionID==this.room.sessionId;
+            const view=isMe?this.player:new Player(this,toWorld(player.x),toWorld(player.y),DefaultPlayerStats.stats[3],'foe');
+            if(isMe) view.setPosition(toWorld(player.x),toWorld(player.y));
+            else { this.playerContainer.add(view); this.refreshCameraIgnores(); }
+            views.set(sessionID,view);
+            this.statusPanel.setAlive(views.size);
+            view.gridPos.x=player.x;
+            view.gridPos.y=player.y;
+            this.gridData.getCell(player.x,player.y)?.setPlayer(view);
+            view.healthBar.setHealth(player.hp);
+            if(isMe) this.statusPanel.setHp(player.hp);
+
+            // x và y đến bằng 2 callback riêng; walkTo tự huỷ tween cũ nên gọi 2 lần vẫn đi đúng đích
+            const onMove=()=>{
+                this.gridData.getCell(view.gridPos.x,view.gridPos.y)?.removePlayer();
+                this.gridData.getCell(player.x,player.y)?.setPlayer(view);
+                view.gridPos.x=player.x;
+                view.gridPos.y=player.y;
+                view.walkTo(toWorld(player.x),toWorld(player.y));
+                if(isMe) this.cameras.main.pan(toWorld(player.x),toWorld(player.y),400,'Sine.easeInOut',true);
+            };
+            callbacks.listen(player,'x',onMove);
+            callbacks.listen(player,'y',onMove);
+            let lastHp=player.hp;
+            callbacks.listen(player,'hp',()=>{
+                view.healthBar.setHealth(player.hp);
+                if(player.hp<lastHp)
+                {
+                    view.hit(lastHp-player.hp);
+                    if(isMe) this.cameras.main.shake(120,0.004);
+                }
+                lastHp=player.hp;
+                if(isMe) this.statusPanel.setHp(player.hp);
+            });
         });
-      });
-
-      
-      callbacks.onAdd("droppedItems", (item, _key) => {
-        const cell = this.gridData.getCell(item.x, item.y);
-        if (cell) {
-          cell.getChest(this.chestSpritePool);
-          cell.pushItem(item);
-          this.refreshDropListIfOpenAt(item.x, item.y);
-        }
-      });
-
-      // Khi item bị xóa khỏi map (có player đã nhặt vào HotBar)
-      callbacks.onRemove("droppedItems", (item, _key) => {
-        const cell = this.gridData.getCell(item.x, item.y);
-        if (cell) {
-          cell.removeItemById(item.itemId);
-          cell.releaseChestIfEmpty(this.chestSpritePool);
-          this.refreshDropListIfOpenAt(item.x, item.y);
-        }
-      });
-    } catch (e: any) {
-      console.log("Lỗi kết nối colyseus", e);
+        callbacks.onRemove('players',(_player,sessionID)=>
+        {
+            const view=views.get(sessionID);
+            views.delete(sessionID);
+            this.statusPanel.setAlive(views.size);
+            if(!view||view===this.player) return;
+            this.gridData.getCell(view.gridPos.x,view.gridPos.y)?.removePlayer();
+            view.destroy();
+        });
+        callbacks.onAdd('droppedItems',(item,sessionID)=>
+        {
+            const cell=this.gridData.getCell(item.x,item.y);
+            if(cell)
+            {
+            cell.getChest(this.chestSpritePool);
+            cell.pushItem(item);
+            }
+            
+        
+            
+        });
     }
-  }
-
-  // Nếu bảng DropList đang mở đúng tại ô (gx, gy) thì vẽ lại danh sách mới nhất
-  private refreshDropListIfOpenAt(gx: number, gy: number): void {
-    if (!this.dropList.getIsOpen()) return;
-    const current = this.dropList.getCurrentCell();
-    if (current && current.gx === gx && current.gy === gy) {
-      const cell = this.gridData.getCell(gx, gy);
-      if (cell) {
-        this.dropList.onEnter(gx, gy, cell.itemsList);
-      }
+    catch(e:any)
+    {
+        console.log('Lỗi kết nối colyseus');
     }
-  }
 
-  initDropList() {
-    this.dropList = new DropListView(this, 30, this.uiContainer);
-  }
+    }
+    initDropList()
+    {
+        this.dropList=new DropListView(this,30,this.uiContainer);
+    }
 
-  initHotBar() {
-    this.hotBar = new HotBar(this, this.uiContainer);
-  }
+    initHotBar(){
+        this.hotBar=new HotBar(this,this.uiContainer);
+    }
+    
+    
 }
+

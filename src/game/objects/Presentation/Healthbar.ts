@@ -1,4 +1,5 @@
 import {GameObjects, Math as PhaserMath } from 'phaser';
+import { HEX, P } from '../../art/PixelArt';
 export class HealthBar extends GameObjects.Container {
   private bar: Phaser.GameObjects.Graphics;
   private barWidth: number;
@@ -36,7 +37,7 @@ export class HealthBar extends GameObjects.Container {
 
     // 1. Viền và nền đen (căn giữa theo trục X để dễ gắn trên đầu nhân vật)
     const offsetX = -this.barWidth / 2;
-    this.bar.fillStyle(0x000000, 0.8);
+    this.bar.fillStyle(HEX(P.out), 1);
     this.bar.fillRect(offsetX - 1, -1, this.barWidth + 2, this.barHeight + 2);
 
     // 2. Phần máu hiện tại
@@ -44,7 +45,7 @@ export class HealthBar extends GameObjects.Container {
     const currentbarWidth = Math.floor(this.barWidth * percent);
 
     // Đổi màu theo lượng máu
-    const color = percent > 0.5 ? 0x00ff00 : percent > 0.25 ? 0xffaa00 : 0xff0000;
+    const color = HEX(percent > 0.5 ? P.green : percent > 0.25 ? P.gold : P.red);
     this.bar.fillStyle(color, 1);
     this.bar.fillRect(offsetX, 0, currentbarWidth, this.barHeight);
   }

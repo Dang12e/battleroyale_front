@@ -12,7 +12,8 @@ export class ChestSpritePool {
     textureKey: string,
     initialCount = 10,
     frame?: string | number,
-    parent?: Phaser.GameObjects.Container
+    parent?: Phaser.GameObjects.Container,
+    private readonly scale = 1
   ) {
     this.scene = scene;
     this.textureKey = textureKey;
@@ -52,7 +53,7 @@ export class ChestSpritePool {
   }
 
   private createSprite(): Phaser.GameObjects.Sprite {
-    const sprite = this.scene.add.sprite(0, 0, this.textureKey, this.frame);
+    const sprite = this.scene.add.sprite(0, 0, this.textureKey, this.frame).setScale(this.scale);
     this.parent?.add(sprite);
     sprite.setDepth(16);
     sprite.setActive(false);

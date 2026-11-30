@@ -36,14 +36,15 @@ export class GridHoverRenderer {
             return null;
         }
 
-        const fillColor = 0xff4444;
-        const strokeColor =0xff8888;
-
-        this.graphics.fillStyle(fillColor, 0.2);
-        this.graphics.fillRect(hoveredCell.x, hoveredCell.y, hoveredCell.size, hoveredCell.size);
-
-        this.graphics.lineStyle(2, strokeColor, 0.9);
-        this.graphics.strokeRect(hoveredCell.x, hoveredCell.y, hoveredCell.size, hoveredCell.size);
+        // 4 góc trắng kiểu pixel thay cho ô tô kín
+        const { x, y, size } = hoveredCell, len = 6, th = 2;
+        this.graphics.fillStyle(0xffffff, 0.9);
+        for (const [cx, cy] of [[x, y], [x + size - len, y], [x, y + size - th], [x + size - len, y + size - th]]) {
+            this.graphics.fillRect(cx, cy, len, th);
+        }
+        for (const [cx, cy] of [[x, y], [x + size - th, y], [x, y + size - len], [x + size - th, y + size - len]]) {
+            this.graphics.fillRect(cx, cy, th, len);
+        }
 
         return hoveredCell;
     }

@@ -5,10 +5,7 @@ import { MainMenu } from './scenes/MainMenu';
 import { AUTO, Game } from 'phaser';
 import { Preloader } from './scenes/Preloader';
 import { BattleRoyale } from './scenes/BattleRoyale';
-
 import * as Phaser from 'phaser';
-
-
 
 // ... các import scene giữ nguyên
 
@@ -17,7 +14,7 @@ const config: Phaser.Types.Core.GameConfig = {
     width: 1024,
     height: 768,
     parent: "game-container",
-    backgroundColor: "#000000",
+    backgroundColor: "#14121c",
     pixelArt: true,
     scale: {
         mode: Phaser.Scale.RESIZE,        // Vừa khít màn hình khi F11, giữ đúng tỷ lệ 1024x768 & pixelArt
@@ -36,8 +33,7 @@ const config: Phaser.Types.Core.GameConfig = {
         MainGame,
         GameOver,
         BattleRoyale,
-    ]
-    
+    ],
 };
 
 const StartGame = (parent: string) => {

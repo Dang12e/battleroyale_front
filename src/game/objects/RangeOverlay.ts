@@ -15,10 +15,10 @@ export class RangeOverlay {
   // Vẽ danh sách các ô
   public drawTiles(
     tiles: GridPos[],
-    fillColor = 0x3b82f6, // Xanh dương cho tầm di chuyển
-    fillAlpha = 0.35,
-    strokeColor = 0x60a5fa,
-    strokeAlpha = 0.8
+    fillColor = 0xfacc15, // vàng: cùng màu "đang chọn" trong bảng màu pixel
+    fillAlpha = 0.12,
+    strokeColor = 0xfacc15,
+    strokeAlpha = 0.5
   ): void {
     this.clear();
 
@@ -33,8 +33,13 @@ export class RangeOverlay {
       const worldY = tile.y * this.tileSize + padding;
 
       // Vẽ nền ô và viền ô (có thể dùng fillRoundedRect để bo góc nhẹ)
-      this.graphics.fillRoundedRect(worldX, worldY, size, size, 4);
-      this.graphics.strokeRoundedRect(worldX, worldY, size, size, 4);
+      this.graphics.fillRect(worldX, worldY, size, size);
+      this.graphics.strokeRect(worldX, worldY, size, size);
+    }
+    // chấm giữa ô như bản demo
+    this.graphics.fillStyle(strokeColor, 1);
+    for (const tile of tiles) {
+      this.graphics.fillRect(tile.x * this.tileSize + this.tileSize / 2 - 2, tile.y * this.tileSize + this.tileSize / 2 - 2, 4, 4);
     }
   }
 

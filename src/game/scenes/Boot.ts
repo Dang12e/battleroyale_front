@@ -1,4 +1,5 @@
 import { Scene } from 'phaser';
+import { createPixelAnims, preloadPixelArt } from '../art/PixelArt';
 
 export class Boot extends Scene
 {
@@ -9,11 +10,13 @@ export class Boot extends Scene
 
     preload ()
     {
-        // Chuyển thẳng sang BattleRoyale nên không cần load ảnh bg.png đã xóa
+        // Nạp toàn bộ spritesheet pixel trong public/assets/pixel/
+        preloadPixelArt(this);
     }
 
     create ()
     {
-        this.scene.start('BattleRoyale');
+        createPixelAnims(this);
+        this.scene.start('MainMenu');
     }
 }
