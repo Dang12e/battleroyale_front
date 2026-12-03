@@ -54,7 +54,7 @@ export class BattleRoyale extends Scene {
       "public/assets/PNG/Tiles/Tilemap/tilemap_packed.png",
       { frameWidth: 16, frameHeight: 16 }
     );
-    this.load.image("AK36", "/assets/PNG/Weapons/Tiles/tile_0005.png");
+    this.load.image("AK67", "/assets/PNG/Weapons/Tiles/tile_0005.png");
     this.load.image("Kelvet", "/assets/PNG/Armor/kevlar_24x24.png");
     this.load.image("Medkit","/assets/PNG/MedKit/medkit_24x24.png");
     
