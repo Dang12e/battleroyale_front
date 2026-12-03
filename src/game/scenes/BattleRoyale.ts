@@ -44,7 +44,8 @@ export class BattleRoyale extends Scene {
   }
 
   preload() {
-    this.load.image("player", "assets/PNG/Players/Tiles/tile_0000.png");
+    this.load.spritesheet("player", "assets/PNG/Players/pchar-ally.png",
+    {frameWidth: 20, frameHeight: 20});
     this.load.image("chest", "assets/PNG/Tiles/Tiles/tile_0216.png");
     this.load.spritesheet(
       "maptiles",
@@ -58,6 +59,7 @@ export class BattleRoyale extends Scene {
 
   create() {
     this.initMap();
+    this.initPlayerAnimation();
     this.initPlayer();
     this.initCameraAndContainers();
 
@@ -186,6 +188,32 @@ export class BattleRoyale extends Scene {
     );
   }
 
+  initPlayerAnimation(){ //animation của player nhé
+  const animsConfig = [
+    { key: "player_idle_down",  start: 0,  end: 0,  frameRate: 1 },
+    { key: "player_idle_right", start: 5,  end: 5,  frameRate: 1 },
+    { key: "player_idle_up",    start: 10, end: 10, frameRate: 1 },
+    { key: "player_idle_left",  start: 15, end: 15, frameRate: 1 },
+
+    { key: "player_move_down",  start: 0,  end: 3,  frameRate: 8 },
+    { key: "player_move_right", start: 5,  end: 8,  frameRate: 8 },
+    { key: "player_move_up",    start: 10, end: 13, frameRate: 8 },
+    { key: "player_move_left",  start: 15, end: 18, frameRate: 8 },
+  ];
+
+  animsConfig.forEach(({ key, start, end, frameRate }) => {
+    if (!this.anims.exists(key)) {
+      this.anims.create({
+        key,
+        frames: this.anims.generateFrameNumbers("player", { start, end }),
+        frameRate,
+        repeat: -1,
+      });
+    }
+  });
+}
+  
+
   initInput() {
     const AKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.A);
     AKey?.on("down", () => {
@@ -269,7 +297,7 @@ export class BattleRoyale extends Scene {
               .getCell(this.player.gridPos.x, this.player.gridPos.y)
               ?.removePlayer();
             this.gridData.getCell(player.x, player.y)?.setPlayer(this.player);
-            this.player.setPosition(
+            this.player.walkTo(
               player.x * cellSize + cellSize / 2,
               player.y * cellSize + cellSize / 2
             );
@@ -311,7 +339,7 @@ export class BattleRoyale extends Scene {
           this.gridData.getCell(player.x, player.y)?.setPlayer(newplayer);
           newplayer.gridPos.x = player.x;
           newplayer.gridPos.y = player.y;
-          newplayer.setPosition(
+          newplayer.walkTo(
             player.x * cellSize + cellSize / 2,
             player.y * cellSize + cellSize / 2
           );
