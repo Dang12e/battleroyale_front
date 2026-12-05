@@ -268,8 +268,9 @@ export class BattleRoyale extends Scene {
       const callbacks = Callbacks.get(this.room);
       const cellSize = this.gridData.cellSize;
 
-      callbacks.onAdd("players", (player, sessionID) => {
-        if (sessionID === this.room.sessionId) {
+      callbacks.onAdd("players", (player) => {
+        console.log(player.sessionId,this.room.sessionId);
+        if (player.sessionId === this.room.sessionId) {
           this.player.setPosition(
             player.x * cellSize + cellSize / 2,
             player.y * cellSize + cellSize / 2
@@ -337,14 +338,7 @@ export class BattleRoyale extends Scene {
         callbacks.listen(player, "hp", () => {
           newplayer.healthBar.setHealth(player.hp);
         });
-        callbacks.onRemove("players", (_removedPlayer, removedId) => {
-          if (removedId === sessionID) {
-            this.gridData
-              .getCell(newplayer.gridPos.x, newplayer.gridPos.y)
-              ?.removePlayer();
-            newplayer.destroy();
-          }
-        });
+       
       });
 
       
