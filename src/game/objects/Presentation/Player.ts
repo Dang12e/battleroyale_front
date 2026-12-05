@@ -20,7 +20,8 @@ export class Player extends GameObjects.Container {
     x: number,
     y: number,
     maxHp = 100,
-    textureKey = 'player'
+    textureKey = 'ally',
+    animation='ally_idle'
   ) {
     super(scene, x, y);
 
@@ -30,5 +31,7 @@ export class Player extends GameObjects.Container {
     this.add([this.sprite, this.healthBar]);
     this.setDepth(20);
     scene.add.existing(this);
+    this.sprite.play(animation);
   }
+  
 }

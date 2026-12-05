@@ -1,11 +1,9 @@
-import { ArraySchema, schema, t, type SchemaType } from "@colyseus/schema";
-import { ItemState } from "./ItemState.js";
-import { UniqueIdGenerator } from "../helpers/UniqueIdGenerator.js";
+import { schema, t, type SchemaType } from "@colyseus/schema";
 
 export const PlayerState = schema({
 
   sessionId:t.string(),
-  name:t.string().default(UniqueIdGenerator.generate("player")),
+  name:t.string().default("player"),
 
   x:t.number().default(0),
   y:t.number().default(0),
@@ -16,5 +14,5 @@ export const PlayerState = schema({
 export type PlayerState = SchemaType<typeof PlayerState>;
 //CHỈ SỐ MẶC ĐỊNH
 export class DefaultPlayerStats{
-  public static stats=new Array<number>(0,2,3,100);
+  public static stats=new Array<number>(0,100,3,100);
 }

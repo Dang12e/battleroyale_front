@@ -6,7 +6,7 @@ import { ItemState } from "./ItemState.js";
 export const MyRoomState = schema({
 
   droppedItems: t.map(ItemState),
-  players:t.map(PlayerState)
+  players:t.array(PlayerState)
 
 });
 export type MyRoomState = SchemaType<typeof MyRoomState>;

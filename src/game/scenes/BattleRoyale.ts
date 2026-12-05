@@ -18,6 +18,7 @@ import { LootInput } from "../objects/InputHandler/LootInput";
 import { HotBar } from "../objects/HotBar";
 import { ItemDragController } from "../objects/ItemDragController";
 import { UseItemInput } from "../objects/InputHandler/UseItemInput";
+import { AnimHelper } from "../../helpers/AnimationClipHelper";
 
 export class BattleRoyale extends Scene {
   worldContainer!: GameObjects.Container;
@@ -45,6 +46,7 @@ export class BattleRoyale extends Scene {
   }
 
   preload() {
+    this.load.spritesheet('ally',"assets/pixel/pchar-ally.png",{frameWidth:20,frameHeight:22});
     this.load.image("player", "assets/PNG/Players/Tiles/tile_0000.png");
     this.load.image("chest", "assets/PNG/Tiles/Tiles/tile_0216.png");
     this.load.spritesheet(
@@ -52,12 +54,15 @@ export class BattleRoyale extends Scene {
       "public/assets/PNG/Tiles/Tilemap/tilemap_packed.png",
       { frameWidth: 16, frameHeight: 16 }
     );
-    this.load.image("AK36", "/assets/PNG/Weapons/Tiles/tile_0005.png");
+    this.load.image("AK67", "/assets/PNG/Weapons/Tiles/tile_0005.png");
     this.load.image("Kelvet", "/assets/PNG/Armor/kevlar_24x24.png");
     this.load.image("Medkit","/assets/PNG/MedKit/medkit_24x24.png");
+    
   }
 
   create() {
+    AnimHelper.create(this,'ally_idle','ally',0,1,6,-1);
+    AnimHelper.create(this,'ally_ưalk','ally',2,3,6,1);
     this.initMap();
     this.initPlayer();
     this.initCameraAndContainers();
@@ -122,7 +127,7 @@ export class BattleRoyale extends Scene {
     const worldWidth = cellSize * this.gridData.width;
     const worldHeight = cellSize * this.gridData.height;
     this.cameraController = new CameraController(this, {
-      minZoom: 0.5,
+      minZoom: 1,
       maxZoom: 2.5,
       zoomStep: 0.1,
       edgeMargin: 20,
@@ -190,13 +195,13 @@ export class BattleRoyale extends Scene {
   initInput() {
     const AKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.A);
     AKey?.on("down", () => {
-      this.cameraController.setZoom(1);
+      this.cameraController.setZoom(1.5);
       this.cameraController.centerOn(this.player.x, this.player.y);
     });
 
     const qKey = this.input.keyboard?.addKey(Input.Keyboard.KeyCodes.Q);
     qKey?.on("down", () => {
-      this.cameraController.setZoom(1);
+      this.cameraController.setZoom(1.5);
       this.cameraController.centerOn(this.player.x, this.player.y);
       this.inputHandlerManager.changeInputHandler(
         new MoveInput("move", this, this.inputHandlerManager)
@@ -263,8 +268,9 @@ export class BattleRoyale extends Scene {
       const callbacks = Callbacks.get(this.room);
       const cellSize = this.gridData.cellSize;
 
-      callbacks.onAdd("players", (player, sessionID) => {
-        if (sessionID === this.room.sessionId) {
+      callbacks.onAdd("players", (player) => {
+        console.log(player.sessionId,this.room.sessionId);
+        if (player.sessionId === this.room.sessionId) {
           this.player.setPosition(
             player.x * cellSize + cellSize / 2,
             player.y * cellSize + cellSize / 2
@@ -332,14 +338,7 @@ export class BattleRoyale extends Scene {
         callbacks.listen(player, "hp", () => {
           newplayer.healthBar.setHealth(player.hp);
         });
-        callbacks.onRemove("players", (_removedPlayer, removedId) => {
-          if (removedId === sessionID) {
-            this.gridData
-              .getCell(newplayer.gridPos.x, newplayer.gridPos.y)
-              ?.removePlayer();
-            newplayer.destroy();
-          }
-        });
+       
       });
 
       
