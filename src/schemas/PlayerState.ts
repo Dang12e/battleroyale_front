@@ -1,9 +1,11 @@
-import { schema, t, type SchemaType } from "@colyseus/schema";
+import { ArraySchema, schema, t, type SchemaType } from "@colyseus/schema";
+import { ItemState } from "./ItemState.js";
+
 
 export const PlayerState = schema({
 
   sessionId:t.string(),
-  name:t.string().default("player"),
+  name:t.string(),
 
   x:t.number().default(0),
   y:t.number().default(0),
@@ -14,5 +16,5 @@ export const PlayerState = schema({
 export type PlayerState = SchemaType<typeof PlayerState>;
 //CHỈ SỐ MẶC ĐỊNH
 export class DefaultPlayerStats{
-  public static stats=new Array<number>(0,100,3,100);
+  public static stats=new Array<number>(0,1,3,100);
 }
