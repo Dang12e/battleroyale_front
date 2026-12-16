@@ -1,0 +1,733 @@
+{
+	"textures": [
+		{
+			"image": "goblin",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1984,
+				"h": 529
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "run_07.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 38,
+						"y": 21,
+						"w": 20,
+						"h": 16
+					},
+					"frame": {
+						"x": 46,
+						"y": 46,
+						"w": 20,
+						"h": 16
+					}
+				},
+				{
+					"filename": "walk_07.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 38,
+						"y": 23,
+						"w": 20,
+						"h": 16
+					},
+					"frame": {
+						"x": 158,
+						"y": 46,
+						"w": 20,
+						"h": 16
+					}
+				},
+				{
+					"filename": "roll_00.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 270,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "roll_09.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 380,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "run_00.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 490,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "run_06.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 600,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "idle_00.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 710,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "idle_01.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 820,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "idle_02.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 930,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "idle_07.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 18,
+						"h": 16
+					},
+					"frame": {
+						"x": 1040,
+						"y": 46,
+						"w": 18,
+						"h": 16
+					}
+				},
+				{
+					"filename": "idle_03.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 24,
+						"w": 18,
+						"h": 15
+					},
+					"frame": {
+						"x": 1150,
+						"y": 46,
+						"w": 18,
+						"h": 15
+					}
+				},
+				{
+					"filename": "idle_04.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 24,
+						"w": 18,
+						"h": 15
+					},
+					"frame": {
+						"x": 1260,
+						"y": 46,
+						"w": 18,
+						"h": 15
+					}
+				},
+				{
+					"filename": "idle_05.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 24,
+						"w": 18,
+						"h": 15
+					},
+					"frame": {
+						"x": 1370,
+						"y": 46,
+						"w": 18,
+						"h": 15
+					}
+				},
+				{
+					"filename": "idle_06.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 24,
+						"w": 18,
+						"h": 15
+					},
+					"frame": {
+						"x": 1480,
+						"y": 46,
+						"w": 18,
+						"h": 15
+					}
+				},
+				{
+					"filename": "walk_00.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 24,
+						"w": 18,
+						"h": 15
+					},
+					"frame": {
+						"x": 1590,
+						"y": 46,
+						"w": 18,
+						"h": 15
+					}
+				},
+				{
+					"filename": "walk_06.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 24,
+						"w": 18,
+						"h": 15
+					},
+					"frame": {
+						"x": 1700,
+						"y": 46,
+						"w": 18,
+						"h": 15
+					}
+				},
+				{
+					"filename": "run_01.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 25,
+						"w": 18,
+						"h": 14
+					},
+					"frame": {
+						"x": 1810,
+						"y": 46,
+						"w": 18,
+						"h": 14
+					}
+				},
+				{
+					"filename": "walk_01.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 25,
+						"w": 18,
+						"h": 14
+					},
+					"frame": {
+						"x": 1920,
+						"y": 46,
+						"w": 18,
+						"h": 14
+					}
+				},
+				{
+					"filename": "roll_07.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 26,
+						"w": 18,
+						"h": 13
+					},
+					"frame": {
+						"x": 1810,
+						"y": 152,
+						"w": 18,
+						"h": 13
+					}
+				},
+				{
+					"filename": "roll_06.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 28,
+						"w": 18,
+						"h": 11
+					},
+					"frame": {
+						"x": 1920,
+						"y": 152,
+						"w": 18,
+						"h": 11
+					}
+				},
+				{
+					"filename": "run_02.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 23,
+						"w": 16,
+						"h": 16
+					},
+					"frame": {
+						"x": 1920,
+						"y": 255,
+						"w": 16,
+						"h": 16
+					}
+				},
+				{
+					"filename": "run_04.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 23,
+						"w": 16,
+						"h": 16
+					},
+					"frame": {
+						"x": 1150,
+						"y": 153,
+						"w": 16,
+						"h": 16
+					}
+				},
+				{
+					"filename": "roll_02.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 41,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1258,
+						"y": 153,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "roll_03.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 41,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1366,
+						"y": 153,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "roll_04.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 41,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1474,
+						"y": 153,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "roll_05.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 41,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1582,
+						"y": 153,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "roll_08.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1690,
+						"y": 153,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "walk_02.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1798,
+						"y": 257,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "walk_04.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 24,
+						"w": 16,
+						"h": 15
+					},
+					"frame": {
+						"x": 1798,
+						"y": 364,
+						"w": 16,
+						"h": 15
+					}
+				},
+				{
+					"filename": "roll_01.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 42,
+						"y": 25,
+						"w": 16,
+						"h": 14
+					},
+					"frame": {
+						"x": 1906,
+						"y": 363,
+						"w": 16,
+						"h": 14
+					}
+				},
+				{
+					"filename": "walk_05.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 25,
+						"w": 16,
+						"h": 14
+					},
+					"frame": {
+						"x": 1906,
+						"y": 469,
+						"w": 16,
+						"h": 14
+					}
+				},
+				{
+					"filename": "run_05.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 40,
+						"y": 26,
+						"w": 16,
+						"h": 13
+					},
+					"frame": {
+						"x": 1258,
+						"y": 260,
+						"w": 16,
+						"h": 13
+					}
+				},
+				{
+					"filename": "run_03.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 41,
+						"y": 21,
+						"w": 14,
+						"h": 16
+					},
+					"frame": {
+						"x": 1366,
+						"y": 260,
+						"w": 14,
+						"h": 16
+					}
+				},
+				{
+					"filename": "walk_03.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 96,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 41,
+						"y": 23,
+						"w": 14,
+						"h": 16
+					},
+					"frame": {
+						"x": 1472,
+						"y": 260,
+						"w": 14,
+						"h": 16
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "https://free-tex-packer.org",
+		"version": "0.7.0"
+	}
+}

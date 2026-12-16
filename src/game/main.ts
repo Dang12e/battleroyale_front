@@ -7,6 +7,7 @@ import { Preloader } from './scenes/Preloader';
 import { BattleRoyale } from './scenes/BattleRoyale';
 
 import * as Phaser from 'phaser';
+import { AtlasTestScene } from './scenes/AtlasTestScene';
 
 
 
@@ -23,6 +24,10 @@ const config: Phaser.Types.Core.GameConfig = {
         mode: Phaser.Scale.RESIZE,        // Vừa khít màn hình khi F11, giữ đúng tỷ lệ 1024x768 & pixelArt
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
+    fps: {
+        target: 60,
+        forceSetTimeOut: false
+    },
     physics: {
         arcade: {
             gravity: { x: 0, y: 0 },
@@ -30,12 +35,14 @@ const config: Phaser.Types.Core.GameConfig = {
         },
     },
     scene: [
+        AtlasTestScene,
         Boot,
         Preloader,
         MainMenu,
         MainGame,
         GameOver,
         BattleRoyale,
+        
     ]
     
 };
