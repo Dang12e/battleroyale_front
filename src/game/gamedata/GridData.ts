@@ -54,92 +54,12 @@ export class GridData {
 
         return grid;
     }
-
-    public get pixelWidth(): number {
-        return this.width * this.cellSize;
+    public getCell(gridPos:GridPos)
+    {
+        return this.cells[gridPos.x][gridPos.y];
     }
 
-    public get pixelHeight(): number {
-        return this.height * this.cellSize;
-    }
 
-    public isInside(col: number, row: number): boolean {
-        return col >= 0 && col < this.width && row >= 0 && row < this.height;
-    }
-
-    public getCell(col: number, row: number): Cell | null {
-        if (!this.isInside(col, row)) {
-            return null;
-        }
-        return this.cells[row][col];
-    }
-
-    public getGridpos(worldX: number, worldY: number): GridPos {
-        return {
-            x: Math.floor((worldX - this.offsetX) / this.cellSize),
-            y: Math.floor((worldY - this.offsetY) / this.cellSize),
-        };
-    }
-
-    public getCellAtWorld(worldX: number, worldY: number): Cell | null {
-        const gridPos = this.getGridpos(worldX, worldY);
-        return this.getCell(gridPos.x, gridPos.y);
-    }
-
-    public getAllCells(): Cell[] {
-        return this.cells.flat();
-    }
-
-    public forEachCell(callback: (cell: Cell) => void): void {
-        for (let row = 0; row < this.height; row++) {
-            for (let col = 0; col < this.width; col++) {
-                callback(this.cells[row][col]);
-            }
-        }
-    }
-
-   
-
-// Ví dụ: Tính tầm di chuyển bằng BFS (4 hướng)
- getMoveRange(
-  start: GridPos,
-  maxSteps: number,
-): GridPos[] {
-  const visited = new Set<string>();
-  const queue: { pos: GridPos; steps: number }[] = [{ pos: start, steps: 0 }];
-  const result: GridPos[] = [];
-
-  visited.add(`${start.x},${start.y}`);
-  console.log("draw point : "+start.x+start.y)
-  const dirs = [
-    { col: 0, row: -1 },
-    { col: 0, row: 1 },
-    { col: -1, row: 0 },
-    { col: 1, row: 0 },
-  ];
-
-  while (queue.length > 0) {
-    const current = queue.shift()!;
-    if (current.steps > 0) {
-      result.push(current.pos); // Không tính ô đang đứng
-    }
-
-    if (current.steps >= maxSteps) continue;
-
-    for (const dir of dirs) {
-      const nextCol = current.pos.x + dir.col;
-      const nextRow = current.pos.y + dir.row;
-      const key = `${nextCol},${nextRow}`;
-
-      if (!visited.has(key)) {
-        visited.add(key);
-        queue.push({ pos: { x: nextCol, y: nextRow }, steps: current.steps + 1 });
-      }
-    }
-  }
-
-  return result;
-}
 }
 
 export interface GridPos {

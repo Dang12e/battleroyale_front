@@ -30,6 +30,7 @@ export class Player extends GameObjects.Container {
     this.add([this.sprite, this.healthBar]);
     this.setDepth(20);
     scene.add.existing(this);
+    this.sprite.play('goblin_idle_')
   }
   public playAnim(animKey:string)
   {
