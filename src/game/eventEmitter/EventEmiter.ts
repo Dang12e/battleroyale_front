@@ -1,16 +1,16 @@
 import EventEmitter from 'eventemitter3';
 import { ItemState } from '../../schemas/ItemState';
 import { PlayerState } from '../../schemas/PlayerState';
+import { Cell } from '../gamedata/Cell';
 
 type UIEvents = {
-  "droplist:add": (item:ItemState) => void;
-  "droplist:remove": (itemId: string) => void;
+  "droplist:change": (cell:Cell) => void;
   "hotbar:select":(slot:number)=>void;
   "hotbar:change":(slot:number,item:ItemState)=>void;
   "hotbar:remove":(slot:number)=>void;
   "hotbar:equip":(slot:number)=>void;
-  "healthbar:change":(value:number)=>void;
-  "staminabar:change":(value:number)=>void;
+  "healthbar:change":(value:number,maxValue:number)=>void;
+  "staminabar:change":(value:number,maxValue:number)=>void;
 };
 type RenderEvents={
     "item:add": (item:ItemState)=>void;

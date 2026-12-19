@@ -1,5 +1,7 @@
 import { GameObjects, Input, Scene } from "phaser";
 import { HitZoneMeta } from "./HitzoneMeta";
+import { MyRoomState } from "../../schemas/MyRoomState";
+import { Room } from "@colyseus/sdk";
 
 export interface DragIntent {
   from: HitZoneMeta | undefined;
@@ -12,7 +14,7 @@ export class DragController {
 
   constructor(
     public scene: Scene,
-    private readonly onIntent?: (intent: DragIntent) => void
+    public room:Room<MyRoomState>
   ) {}
 
   public init(): void {
@@ -49,6 +51,7 @@ export class DragController {
         _gameObject: GameObjects.GameObject,
         dropZone: GameObjects.GameObject
       ) => {
+        
         this.dragIntent.to = dropZone.getData("meta") as HitZoneMeta | undefined;
       }
     );
@@ -66,5 +69,22 @@ export class DragController {
     this.ghost?.destroy();
     this.ghost = null;
     this.dragIntent = { from: undefined, to: undefined };
+  }
+  private onIntent(intent:DragIntent)
+  {
+    const from=this.dragIntent.from;
+    const to=this.dragIntent.to;
+    
+    if(from&&from.tag=='hotbar'&& !this.dragIntent.to)
+    {
+      this.room.send('drop',{index:from.index});
+      return;
+    }
+    if(from&&to&&from.tag=='droplist'&& this.dragIntent.to &&to.tag=='hotbar')
+    {
+      this.room.send('pickup',{itemId:from.itemId,index:to.index});
+      return;
+    }
+    
   }
 }

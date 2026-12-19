@@ -1,5 +1,7 @@
+import { GameObjects } from "phaser";
 import { ItemState } from "../../schemas/ItemState";
 import { Player } from "../entities/Player";
+import { ui } from "../eventEmitter/EventEmiter";
 
 export interface CellConfig {
   col: number;
@@ -15,7 +17,7 @@ export class Cell {
   public readonly x: number;
   public readonly y: number;
   public itemsList: Array<ItemState> = new Array<ItemState>();
-
+  public sprite:GameObjects.Sprite;
 
   constructor(config: CellConfig) {
     this.col = config.col;
@@ -26,10 +28,12 @@ export class Cell {
 
   public pushItem(itemState: ItemState): void {
     this.itemsList.push(itemState);
+    ui.emit('droplist:change',this);
   }
 
   public removeItemById(itemId: string): void {
     this.itemsList = this.itemsList.filter((item) => item.itemId !== itemId);
+     ui.emit('droplist:change',this);
   }
 
   

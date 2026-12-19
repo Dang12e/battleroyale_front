@@ -1,0 +1,177 @@
+import { GameObjects, Scene } from "phaser";
+import { HitZoneMeta } from "./HitzoneMeta";
+import { ItemState } from "../../schemas/ItemState";
+import { GridData } from "../gamedata/GridData";
+import { Player } from "../entities/Player";
+import { Cell } from "../gamedata/Cell";
+import { ui } from "../eventEmitter/EventEmiter";
+
+
+
+export interface DropCardView {
+  root: GameObjects.Container;
+  bg: GameObjects.Image;
+  icon: GameObjects.Image;
+  label: GameObjects.Text;
+  hitZone: GameObjects.Zone;
+}
+
+export interface DropListUIOptions {
+  scene: Scene;
+  bgKey: string;
+  iconEmptyKey: string;
+  gridData:GridData; // có hàm getCell(x,y), cell có Array<ItemState>
+  localPlayer:Player; //có gridPos= {x,y}
+  parent?: GameObjects.Container; // Container cha để gắn DropListUI vào
+  poolSize?: number;
+  cardWidth?: number;
+  cardHeight?: number;
+  gap?: number;
+  
+}
+
+export class DropListUI extends GameObjects.Container {
+  public readonly pool: DropCardView[] = [];
+  private readonly bgKey: string;
+  private readonly iconEmptyKey: string;
+  private readonly cardWidth: number;
+  private readonly cardHeight: number;
+  private readonly gap: number;
+  private readonly gridData:GridData;
+  private readonly localPlayer:Player;
+  private currentCell:Cell;
+
+  public constructor(options: DropListUIOptions) {
+    super(options.scene, 0, 0);
+    this.bgKey = options.bgKey;
+    this.iconEmptyKey = options.iconEmptyKey;
+    this.cardWidth = options.cardWidth ?? 180;
+    this.cardHeight = options.cardHeight ?? 52;
+    this.gap = options.gap ?? 6;
+    this.localPlayer=options.localPlayer
+    if (options.parent) {
+      options.parent.add(this);
+    } else {
+      options.scene.add.existing(this);
+    }
+
+    this.createPool(options.poolSize ?? 10);
+    this.gridData=options.gridData;
+  }
+  public init()
+  {
+     ui.on("droplist:change",(cell:Cell)=>
+    {
+        if(this.currentCell==cell)
+        {
+            this.handleDropListChange(this.currentCell.itemsList);
+        }
+    });
+  }
+  override update(_time:number,delta:number): void {
+      const gridPos=this.localPlayer.gridPos;
+      const newCell= this.gridData.getCell(gridPos);
+      if(newCell!=this.currentCell)
+      {
+        this.currentCell=newCell;
+        this.handleDropListChange(this.currentCell.itemsList);
+      }
+  }
+
+  private handleDropListChange (items: ItemState[]){
+    // Nếu server gửi nhiều hơn poolSize thì mở rộng thêm cho đủ
+    if (items.length > this.pool.length) {
+      this.createPool(items.length - this.pool.length);
+    }
+
+    for (let i = 0; i < this.pool.length; i++) {
+      const card = this.pool[i];
+      const item = items[i];
+      const meta = card.hitZone.getData("meta") as HitZoneMeta;
+
+      if (item) {
+        // 1. Hiện thẻ và cập nhật hiển thị
+        card.root.setVisible(true);
+        card.root.setPosition(0, i * (this.cardHeight + this.gap));
+
+        card.icon
+          .setTexture(item.itemTypeId)
+          .setDisplaySize(this.cardHeight - 12, this.cardHeight - 12)
+          .setVisible(true);
+
+        const text =
+          item.durability !== undefined
+            ? `${item.itemTypeId} (${item.durability})`
+            : item.itemTypeId;
+        card.label.setText(text);
+
+        // 2. Cập nhật metadata cho DragController
+        meta.tag='droplist';
+        meta.index = i;
+        meta.itemId = item.itemId;
+        meta.textureKey = item.itemTypeId;
+
+        // 3. Bật tương tác & kéo
+        card.hitZone.setInteractive({ useHandCursor: true });
+        this.scene.input.setDraggable(card.hitZone, true);
+      } else {
+        // Thẻ dư -> cất về pool (ẩn & khóa input)
+        card.root.setVisible(false);
+        card.icon.setVisible(false);
+        card.label.setText("");
+
+        meta.itemId = undefined;
+        meta.textureKey = undefined;
+
+        card.hitZone.disableInteractive();
+        this.scene.input.setDraggable(card.hitZone, false);
+      }
+    }
+  };
+
+  private createPool(count: number): void {
+    const startIndex = this.pool.length;
+
+    for (let i = 0; i < count; i++) {
+      const index = startIndex + i;
+      const root = this.scene.add.container(0, index * (this.cardHeight + this.gap));
+      root.setVisible(false);
+
+      const bg = this.scene.add
+        .image(0, 0, this.bgKey)
+        .setOrigin(0)
+        .setDisplaySize(this.cardWidth, this.cardHeight);
+
+      const icon = this.scene.add
+        .image(this.cardHeight / 2, this.cardHeight / 2, this.iconEmptyKey)
+        .setOrigin(0.5)
+        .setDisplaySize(this.cardHeight - 12, this.cardHeight - 12);
+
+      const label = this.scene.add
+        .text(this.cardHeight + 6, this.cardHeight / 2, "", {
+          fontSize: "14px",
+          color: "#ffffff",
+        })
+        .setOrigin(0, 0.5);
+
+      const metadata: HitZoneMeta = {
+        tag: "droplist",
+        index,
+      };
+
+      const hitZone = this.scene.add
+        .zone(this.cardWidth / 2, this.cardHeight / 2, this.cardWidth, this.cardHeight)
+        .setData("meta", metadata)
+        .setInteractive({ useHandCursor: true });
+
+      // Mặc định khóa khi mới tạo (nằm trong pool chờ)
+      hitZone.disableInteractive();
+      this.scene.input.setDraggable(hitZone, true);
+      this.scene.input.setDraggable(hitZone, false);
+
+      root.add([bg, icon, label, hitZone]);
+      this.add(root);
+      this.pool.push({ root, bg, icon, label, hitZone });
+    }
+  }
+}
