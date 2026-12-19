@@ -1,5 +1,6 @@
 import { GameObjects, Scene } from "phaser";
-import { ui } from "../eventEmitter/EventEmiter";
+import { DataEventEmitter } from "../eventEmitter/EventEmiter";
+
 
 export interface StatusBarsUIOptions {
   scene: Scene;
@@ -73,11 +74,11 @@ export class StatusBarsUI extends GameObjects.Container {
   }
   public init()
   {
-    ui.on("healthbar:change",(hp:number,maxHp:number)=>
+    DataEventEmitter.emiiter.on("hp:change",(hp:number,maxHp:number)=>
     {
       this.setHp(hp,maxHp);
     })
-    ui.on("staminabar:change",(value:number,maxValue:number)=>
+    DataEventEmitter.emiiter.on("stamina:change",(value:number,maxValue:number)=>
     {
         this.setStamina(value,maxValue);
     })

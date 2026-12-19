@@ -1,8 +1,9 @@
 // hotbar.ui.ts
 import { GameObjects, Scene } from "phaser";
 import { HitZoneMeta } from "./HitzoneMeta";
-import { ui } from "../eventEmitter/EventEmiter";
+import { DataEventEmitter} from "../eventEmitter/EventEmiter";
 import { ItemState, nullItemState } from "../../schemas/ItemState";
+import { ItemLogicRegistery } from "../items/ItemLogicRegistery";
 
 export interface SlotView {
   root: GameObjects.Container;
@@ -41,9 +42,9 @@ export class HotbarUI extends Phaser.GameObjects.Container {
   }
 
   public init(): void {
-    ui.on("hotbar:change", (slot:number,item:ItemState)=>this.change(slot,item));
-    ui.on("hotbar:equip", (slot: number | null) => this.equip(slot));
-    ui.on("hotbar:select", (slot: number | null) => this.select(slot));
+    DataEventEmitter.emiiter.on("hotbar:change", (slot:number,item:ItemState)=>this.change(slot,item));
+    DataEventEmitter.emiiter.on("hotbar:equip", (slot: number | null) => this.equip(slot));
+    DataEventEmitter.emiiter.on("hotbar:select", (slot: number | null) => this.select(slot));
   }
 
   private change(slot:number, item:ItemState)
@@ -55,10 +56,10 @@ export class HotbarUI extends Phaser.GameObjects.Container {
     if (item != nullItemState) {
       tslot.durabilityText.setText("" + item.durability);
       tslot.icon
-        .setTexture(item.itemTypeId)
+        .setTexture(ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? "")
         .setDisplaySize(this.slotSize * 0.72, this.slotSize * 0.72)
         .setVisible(true);
-      metadata.textureKey = item.itemTypeId;
+      metadata.textureKey = ItemLogicRegistery.getItemLogic(item.code)?.animKey;
     } else {
       tslot.durabilityText.setText("");
       tslot.icon.setVisible(false);

@@ -1,8 +1,11 @@
 import { ItemState, nullItemState } from "../../schemas/ItemState";
-import { ui } from "../eventEmitter/EventEmiter";
+import { DataEventEmitter } from "../eventEmitter/EventEmiter";
+
 
 export class HotbarData{
-    private slots: Array<ItemState>=[];
+    public slots: Array<ItemState>=[];
+    public equipedIndex:number;
+    public selectedIndex:number;
     public init()
     {
         for(let i=0;i<5;i++)
@@ -19,6 +22,17 @@ export class HotbarData{
     public set(slot:number,item:ItemState)
     {
         this.slots[slot]=item;
-        ui.emit("hotbar:change",slot,item);
+       DataEventEmitter.emiiter.emit("hotbar:change",slot,item);
     }
+    public equip(slot:number)
+    {
+        this.equipedIndex=slot;
+        DataEventEmitter.emiiter.emit("hotbar:equip",slot)
+    }
+    public select(slot:number)
+    {
+        this.selectedIndex=slot;
+        DataEventEmitter.emiiter.emit("hotbar:select",slot)
+    }
+    
 }

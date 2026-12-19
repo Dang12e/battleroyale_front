@@ -1,8 +1,8 @@
 import { Room } from "@colyseus/sdk";
 import { MyRoomState } from "../../../schemas/MyRoomState";
 import { ItemState } from "../../../schemas/ItemState";
-import { ui } from "../../eventEmitter/EventEmiter";
 import { HotbarData } from "../../gamedata/HotbarData";
+import { DataEventEmitter } from "../../eventEmitter/EventEmiter";
 
 export class MessageHandler{
     public static init(room :Room<MyRoomState>,hotbardata:HotbarData)
@@ -15,7 +15,7 @@ export class MessageHandler{
         room.onMessage('equip',(payload)=>
         {
           const p=payload satisfies EquipPayload;
-          ui.emit('hotbar:equip',p.index)
+          DataEventEmitter.emiiter.emit('hotbar:equip',p.index)
         })
 
     }
@@ -28,5 +28,5 @@ interface InventoryPayload
 interface EquipPayload
 {
     index:number,
-    itemType:string,
+    code:number,
 }

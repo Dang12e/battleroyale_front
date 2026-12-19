@@ -14,7 +14,8 @@ export const PlayerState = schema({
   sessionId:t.string(),
   name:t.string(),
  
-  state:t.uint8(),
+  state:t.int8(),
+  itemcode:t.int8(),
   x:t.number().default(0),
   y:t.number().default(0),
   hp:t.number().default(100),
@@ -42,7 +43,7 @@ export enum StatsEnum{
     speed=1,
     vision=2,
     maxHp=3
-}
+  }
 export const speedModifier={
    run:1.2,
    dash:1.5

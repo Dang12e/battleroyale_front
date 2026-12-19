@@ -14,6 +14,7 @@ export class Player extends GameObjects.Container {
   public sprite: GameObjects.Sprite;
   public gridPos: GridPos={x:0,y:0};
   public gridPositionInitialized = false;
+  public currentAnim:string;
   
 
   constructor(
@@ -27,11 +28,13 @@ export class Player extends GameObjects.Container {
     this.add(this.sprite);
     this.setDepth(20);
     scene.add.existing(this);
-    this.sprite.play('goblin_idle_')
+    this.sprite.play('goblin_idle_');
+    this.currentAnim='goblin_idle_';
   }
   public playAnim(animKey:string)
   {
     this.sprite.play(this.texturePrefix+animKey);
+    this.currentAnim=this.texturePrefix+animKey;
   }
   
 }

@@ -16,7 +16,7 @@ export class UseItemState extends State {
        const item=context.Inventory.getItemAtSlot(slot);
        if(item &&item!=nullItemState)
        {
-        const itemlogic=ItemLogicRegistery.getItemLogic(item.itemTypeId);
+        const itemlogic=ItemLogicRegistery.getItemLogic(item.code);
         if(itemlogic) context.timer=itemlogic.timeline.end;
         context.state.state=StateCode.useItem;
        }

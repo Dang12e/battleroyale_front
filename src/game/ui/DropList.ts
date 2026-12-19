@@ -4,7 +4,9 @@ import { ItemState } from "../../schemas/ItemState";
 import { GridData } from "../gamedata/GridData";
 import { Player } from "../entities/Player";
 import { Cell } from "../gamedata/Cell";
-import { ui } from "../eventEmitter/EventEmiter";
+import { DataEventEmitter } from "../eventEmitter/EventEmiter";
+import { ItemLogicRegistery } from "../items/ItemLogicRegistery";
+import EventEmitter from "eventemitter3";
 
 
 
@@ -40,6 +42,7 @@ export class DropListUI extends GameObjects.Container {
   private readonly gridData:GridData;
   private readonly localPlayer:Player;
   private currentCell:Cell;
+  private isDirty:boolean=false;
 
   public constructor(options: DropListUIOptions) {
     super(options.scene, 0, 0);
@@ -60,13 +63,20 @@ export class DropListUI extends GameObjects.Container {
   }
   public init()
   {
-     ui.on("droplist:change",(cell:Cell)=>
+    DataEventEmitter.emiiter.on('items:add',(item:ItemState)=>
     {
-        if(this.currentCell==cell)
+      if(this.currentCell.x==item.x&&this.currentCell.y==item.y)
         {
-            this.handleDropListChange(this.currentCell.itemsList);
-        }
+          this.isDirty=true;
+      }
     });
+    DataEventEmitter.emiiter.on('items:remove',(item:ItemState)=>
+    {
+      if(this.currentCell.x==item.x&&this.currentCell.y==item.y)
+        {
+          this.isDirty=true;
+      }
+    })
   }
   override update(_time:number,delta:number): void {
       const gridPos=this.localPlayer.gridPos;
@@ -75,6 +85,7 @@ export class DropListUI extends GameObjects.Container {
       {
         this.currentCell=newCell;
         this.handleDropListChange(this.currentCell.itemsList);
+        this.isDirty=false;
       }
   }
 
@@ -95,21 +106,21 @@ export class DropListUI extends GameObjects.Container {
         card.root.setPosition(0, i * (this.cardHeight + this.gap));
 
         card.icon
-          .setTexture(item.itemTypeId)
+          .setTexture(ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? "")
           .setDisplaySize(this.cardHeight - 12, this.cardHeight - 12)
           .setVisible(true);
 
         const text =
           item.durability !== undefined
-            ? `${item.itemTypeId} (${item.durability})`
-            : item.itemTypeId;
+            ? `${ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? ""} (${item.durability})`
+            : ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? "";
         card.label.setText(text);
 
         // 2. Cập nhật metadata cho DragController
         meta.tag='droplist';
         meta.index = i;
         meta.itemId = item.itemId;
-        meta.textureKey = item.itemTypeId;
+        meta.textureKey = ItemLogicRegistery.getItemLogic(item.code)?.animKey;
 
         // 3. Bật tương tác & kéo
         card.hitZone.setInteractive({ useHandCursor: true });
