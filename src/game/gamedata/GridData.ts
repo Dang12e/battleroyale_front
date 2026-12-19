@@ -54,9 +54,8 @@ export class GridData {
 
         return grid;
     }
-    public getCell(gridPos:GridPos)
-    {
-        return this.cells[gridPos.x][gridPos.y];
+    public getCell(gridPos: GridPos) {
+        return this.cells[gridPos.y]?.[gridPos.x];
     }
 
 

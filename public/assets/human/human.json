@@ -1,0 +1,1678 @@
+{
+    "textures":  [
+                     {
+                         "image":  "human",
+                         "format":  "RGBA8888",
+                         "size":  {
+                                      "w":  2016,
+                                      "h":  320
+                                  },
+                         "scale":  1,
+                         "frames":  [
+                                        {
+                                            "filename":  "death_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  42,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  138,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  234,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  330,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  426,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  43,
+                                                                     "y":  20,
+                                                                     "w":  11,
+                                                                     "h":  11
+                                                                 },
+                                            "frame":  {
+                                                          "x":  523,
+                                                          "y":  20,
+                                                          "w":  11,
+                                                          "h":  11
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  43,
+                                                                     "y":  20,
+                                                                     "w":  11,
+                                                                     "h":  10
+                                                                 },
+                                            "frame":  {
+                                                          "x":  619,
+                                                          "y":  20,
+                                                          "w":  11,
+                                                          "h":  10
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  43,
+                                                                     "y":  21,
+                                                                     "w":  11,
+                                                                     "h":  10
+                                                                 },
+                                            "frame":  {
+                                                          "x":  715,
+                                                          "y":  21,
+                                                          "w":  11,
+                                                          "h":  10
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_08.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  41,
+                                                                     "y":  27,
+                                                                     "w":  16,
+                                                                     "h":  12
+                                                                 },
+                                            "frame":  {
+                                                          "x":  809,
+                                                          "y":  27,
+                                                          "w":  16,
+                                                          "h":  12
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_09.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  40,
+                                                                     "y":  32,
+                                                                     "w":  18,
+                                                                     "h":  7
+                                                                 },
+                                            "frame":  {
+                                                          "x":  904,
+                                                          "y":  32,
+                                                          "w":  18,
+                                                          "h":  7
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_10.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  39,
+                                                                     "y":  26,
+                                                                     "w":  20,
+                                                                     "h":  13
+                                                                 },
+                                            "frame":  {
+                                                          "x":  999,
+                                                          "y":  26,
+                                                          "w":  20,
+                                                          "h":  13
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_11.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  38,
+                                                                     "y":  29,
+                                                                     "w":  22,
+                                                                     "h":  10
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1094,
+                                                          "y":  29,
+                                                          "w":  22,
+                                                          "h":  10
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "death_12.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  40,
+                                                                     "y":  29,
+                                                                     "w":  18,
+                                                                     "h":  10
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1192,
+                                                          "y":  29,
+                                                          "w":  18,
+                                                          "h":  10
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1290,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  40,
+                                                                     "y":  20,
+                                                                     "w":  14,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1384,
+                                                          "y":  20,
+                                                          "w":  14,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  39,
+                                                                     "y":  20,
+                                                                     "w":  16,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1479,
+                                                          "y":  20,
+                                                          "w":  16,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  39,
+                                                                     "y":  20,
+                                                                     "w":  16,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1575,
+                                                          "y":  20,
+                                                          "w":  16,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  40,
+                                                                     "y":  21,
+                                                                     "w":  16,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1672,
+                                                          "y":  21,
+                                                          "w":  16,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  22,
+                                                                     "w":  13,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1770,
+                                                          "y":  22,
+                                                          "w":  13,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1866,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hurt_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1962,
+                                                          "y":  21,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  42,
+                                                          "y":  85,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  138,
+                                                          "y":  85,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  234,
+                                                          "y":  85,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  41,
+                                                                     "y":  23,
+                                                                     "w":  14,
+                                                                     "h":  16
+                                                                 },
+                                            "frame":  {
+                                                          "x":  329,
+                                                          "y":  87,
+                                                          "w":  14,
+                                                          "h":  16
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  41,
+                                                                     "y":  23,
+                                                                     "w":  14,
+                                                                     "h":  16
+                                                                 },
+                                            "frame":  {
+                                                          "x":  425,
+                                                          "y":  87,
+                                                          "w":  14,
+                                                          "h":  16
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  22,
+                                                                     "w":  13,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  522,
+                                                          "y":  86,
+                                                          "w":  13,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  22,
+                                                                     "w":  13,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  618,
+                                                          "y":  86,
+                                                          "w":  13,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  22,
+                                                                     "w":  13,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  714,
+                                                          "y":  86,
+                                                          "w":  13,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "idle_08.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  810,
+                                                          "y":  85,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  40,
+                                                                     "y":  21,
+                                                                     "w":  15,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  904,
+                                                          "y":  85,
+                                                          "w":  15,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  38,
+                                                                     "y":  23,
+                                                                     "w":  17,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  998,
+                                                          "y":  87,
+                                                          "w":  17,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  36,
+                                                                     "y":  20,
+                                                                     "w":  19,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1092,
+                                                          "y":  84,
+                                                          "w":  19,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  35,
+                                                                     "y":  19,
+                                                                     "w":  20,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1187,
+                                                          "y":  83,
+                                                          "w":  20,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  35,
+                                                                     "y":  21,
+                                                                     "w":  20,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1283,
+                                                          "y":  85,
+                                                          "w":  20,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  39,
+                                                                     "y":  24,
+                                                                     "w":  16,
+                                                                     "h":  15
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1383,
+                                                          "y":  88,
+                                                          "w":  16,
+                                                          "h":  15
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  38,
+                                                                     "y":  20,
+                                                                     "w":  17,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1478,
+                                                          "y":  84,
+                                                          "w":  17,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "run_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  38,
+                                                                     "y":  19,
+                                                                     "w":  17,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1574,
+                                                          "y":  83,
+                                                          "w":  17,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  22,
+                                                                     "w":  13,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  42,
+                                                          "y":  150,
+                                                          "w":  13,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  23,
+                                                                     "w":  13,
+                                                                     "h":  16
+                                                                 },
+                                            "frame":  {
+                                                          "x":  138,
+                                                          "y":  151,
+                                                          "w":  13,
+                                                          "h":  16
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  234,
+                                                          "y":  149,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  330,
+                                                          "y":  149,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  22,
+                                                                     "w":  13,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  426,
+                                                          "y":  150,
+                                                          "w":  13,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  23,
+                                                                     "w":  13,
+                                                                     "h":  16
+                                                                 },
+                                            "frame":  {
+                                                          "x":  522,
+                                                          "y":  151,
+                                                          "w":  13,
+                                                          "h":  16
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  618,
+                                                          "y":  149,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "walking_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  13,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  714,
+                                                          "y":  149,
+                                                          "w":  13,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  38,
+                                                                     "y":  20,
+                                                                     "w":  17,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  806,
+                                                          "y":  148,
+                                                          "w":  17,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  31,
+                                                                     "y":  17,
+                                                                     "w":  24,
+                                                                     "h":  22
+                                                                 },
+                                            "frame":  {
+                                                          "x":  895,
+                                                          "y":  145,
+                                                          "w":  24,
+                                                          "h":  22
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  26,
+                                                                     "y":  20,
+                                                                     "w":  28,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  986,
+                                                          "y":  148,
+                                                          "w":  28,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  26,
+                                                                     "y":  22,
+                                                                     "w":  27,
+                                                                     "h":  17
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1082,
+                                                          "y":  150,
+                                                          "w":  27,
+                                                          "h":  17
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  32,
+                                                                     "y":  8,
+                                                                     "w":  39,
+                                                                     "h":  31
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1184,
+                                                          "y":  136,
+                                                          "w":  39,
+                                                          "h":  31
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  9,
+                                                                     "w":  43,
+                                                                     "h":  31
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1290,
+                                                          "y":  137,
+                                                          "w":  43,
+                                                          "h":  31
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  17,
+                                                                     "w":  46,
+                                                                     "h":  23
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1386,
+                                                          "y":  145,
+                                                          "w":  46,
+                                                          "h":  23
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  43,
+                                                                     "y":  15,
+                                                                     "w":  47,
+                                                                     "h":  25
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1483,
+                                                          "y":  143,
+                                                          "w":  47,
+                                                          "h":  25
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_08.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  21,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1578,
+                                                          "y":  149,
+                                                          "w":  21,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "attack_09.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  38,
+                                                                     "y":  20,
+                                                                     "w":  17,
+                                                                     "h":  19
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1670,
+                                                          "y":  148,
+                                                          "w":  17,
+                                                          "h":  19
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_00.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  30,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  42,
+                                                          "y":  213,
+                                                          "w":  30,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_01.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  29,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  138,
+                                                          "y":  213,
+                                                          "w":  29,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_02.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  28,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  234,
+                                                          "y":  213,
+                                                          "w":  28,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_03.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  24,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  330,
+                                                          "y":  213,
+                                                          "w":  24,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_04.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  40,
+                                                                     "y":  21,
+                                                                     "w":  22,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  424,
+                                                          "y":  213,
+                                                          "w":  22,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_05.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  29,
+                                                                     "y":  21,
+                                                                     "w":  25,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  509,
+                                                          "y":  213,
+                                                          "w":  25,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_06.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  24,
+                                                                     "y":  21,
+                                                                     "w":  29,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  600,
+                                                          "y":  213,
+                                                          "w":  29,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_07.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  22,
+                                                                     "y":  21,
+                                                                     "w":  30,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  694,
+                                                          "y":  213,
+                                                          "w":  30,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_08.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  21,
+                                                                     "y":  21,
+                                                                     "w":  32,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  789,
+                                                          "y":  213,
+                                                          "w":  32,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_09.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  22,
+                                                                     "y":  21,
+                                                                     "w":  32,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  886,
+                                                          "y":  213,
+                                                          "w":  32,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_10.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  24,
+                                                                     "y":  21,
+                                                                     "w":  30,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  984,
+                                                          "y":  213,
+                                                          "w":  30,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_11.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  25,
+                                                                     "y":  21,
+                                                                     "w":  29,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1081,
+                                                          "y":  213,
+                                                          "w":  29,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_12.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  25,
+                                                                     "y":  21,
+                                                                     "w":  29,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1177,
+                                                          "y":  213,
+                                                          "w":  29,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_13.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  25,
+                                                                     "y":  21,
+                                                                     "w":  30,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1273,
+                                                          "y":  213,
+                                                          "w":  30,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_14.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  25,
+                                                                     "y":  21,
+                                                                     "w":  30,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1369,
+                                                          "y":  213,
+                                                          "w":  30,
+                                                          "h":  18
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_15.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  27,
+                                                                     "y":  16,
+                                                                     "w":  27,
+                                                                     "h":  23
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1467,
+                                                          "y":  208,
+                                                          "w":  27,
+                                                          "h":  23
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_16.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  30,
+                                                                     "y":  9,
+                                                                     "w":  27,
+                                                                     "h":  30
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1566,
+                                                          "y":  201,
+                                                          "w":  27,
+                                                          "h":  30
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_17.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  34,
+                                                                     "y":  13,
+                                                                     "w":  42,
+                                                                     "h":  26
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1666,
+                                                          "y":  205,
+                                                          "w":  42,
+                                                          "h":  26
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_18.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  14,
+                                                                     "w":  42,
+                                                                     "h":  26
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1770,
+                                                          "y":  206,
+                                                          "w":  42,
+                                                          "h":  26
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_19.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  41,
+                                                                     "y":  20,
+                                                                     "w":  47,
+                                                                     "h":  20
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1865,
+                                                          "y":  212,
+                                                          "w":  47,
+                                                          "h":  20
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_20.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  41,
+                                                                     "y":  17,
+                                                                     "w":  50,
+                                                                     "h":  22
+                                                                 },
+                                            "frame":  {
+                                                          "x":  1961,
+                                                          "y":  209,
+                                                          "w":  50,
+                                                          "h":  22
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_21.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  41,
+                                                                     "y":  15,
+                                                                     "w":  51,
+                                                                     "h":  24
+                                                                 },
+                                            "frame":  {
+                                                          "x":  41,
+                                                          "y":  271,
+                                                          "w":  51,
+                                                          "h":  24
+                                                      }
+                                        },
+                                        {
+                                            "filename":  "hammer_22.png",
+                                            "rotated":  false,
+                                            "trimmed":  true,
+                                            "sourceSize":  {
+                                                               "w":  96,
+                                                               "h":  64
+                                                           },
+                                            "spriteSourceSize":  {
+                                                                     "x":  42,
+                                                                     "y":  21,
+                                                                     "w":  45,
+                                                                     "h":  18
+                                                                 },
+                                            "frame":  {
+                                                          "x":  138,
+                                                          "y":  277,
+                                                          "w":  45,
+                                                          "h":  18
+                                                      }
+                                        }
+                                    ]
+                     }
+                 ],
+    "meta":  {
+                 "app":  "https://free-tex-packer.org",
+                 "version":  "0.7.0"
+             }
+}
