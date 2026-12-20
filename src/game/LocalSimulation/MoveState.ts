@@ -1,0 +1,55 @@
+import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
+import { ItemCode } from "../items/ItemLogicRegistery";
+import { DefaultPlayerStats, StateCode, StatsEnum, StaminaSettings } from "../../schemas/PlayerState";
+import { State, StateMachine } from "./StateMachine";
+import { DashState } from "./DashState";
+import { Run } from "./Run";
+import { UseItemState } from "./UseItemState";
+
+export class MoveState extends State {
+    public constructor() {
+        super(StateCode.walk);
+    }
+
+    public handleTransition(stateMachine: StateMachine): void {
+        const { input } = stateMachine.getContext();
+
+        if (hasAction(input.actions, ActionFlag.USE_ITEM)) {
+            stateMachine.changeState(new UseItemState());
+        } else if (hasAction(input.actions, ActionFlag.ROLL) && stateMachine.getContext().state.stamina >= StaminaSettings.rollCost) {
+            stateMachine.changeState(new DashState());
+        }
+        else if (hasAction(input.actions, ActionFlag.RUN) && stateMachine.getContext().state.stamina > 20) {
+            stateMachine.changeState(new Run());
+        }
+    }
+    public update(stateMachine: StateMachine, dt: number): void {
+        const playerstate=stateMachine.getContext().state;
+        const input=stateMachine.getContext().input;
+        const {x,y}= {x:input.moveX,y:input.moveY};
+        if(x===0 && y===0)
+        {
+            stateMachine.endState();
+            return;
+        }
+        const direction=this.normalize(x,y);
+        playerstate.x+=direction.x*dt*DefaultPlayerStats.stats[StatsEnum.speed];
+        playerstate.y+=direction.y*dt*DefaultPlayerStats.stats[StatsEnum.speed];
+        playerstate.stamina=Math.min(
+            StaminaSettings.max,
+            playerstate.stamina+StaminaSettings.walkRecoveryPerSecond*dt
+        );
+
+    }
+    public enter(stateMachine: StateMachine): void {
+        const playerstate=stateMachine.getContext().state;
+        playerstate.state=StateCode.walk;
+        playerstate.itemcode=ItemCode.none;
+        playerstate.stateTimer=0;
+        
+    }
+    
+    public exit(_stateMachine: StateMachine): void {
+       
+    }
+}

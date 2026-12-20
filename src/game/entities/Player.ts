@@ -1,5 +1,4 @@
 import { GameObjects } from 'phaser';
-import { HealthBar } from '../ui/Healthbar';
 import { GridPos } from '../gamedata/GridData';
 
 
@@ -13,28 +12,32 @@ export interface PlayerViewState {
 
 export class Player extends GameObjects.Container {
   public sprite: GameObjects.Sprite;
-  public healthBar: HealthBar;
   public gridPos: GridPos={x:0,y:0};
   public gridPositionInitialized = false;
+
+  
+  
   
 
   constructor(
+    private texturePrefix :string,
     scene: Phaser.Scene,
     x: number,
     y: number,
-    maxHp = 100,
-    
+    depth = 20,
   ) {
     super(scene, x, y);
-    this.healthBar = new HealthBar(scene, 0, -20, 24, 5, maxHp);
-    this.add([this.sprite, this.healthBar]);
-    this.setDepth(20);
+    this.sprite=scene.add.sprite(0,0,'goblin');
+    this.setDepth(depth);
+    this.add(this.sprite);
     scene.add.existing(this);
-    this.sprite.play('goblin_idle_')
+    this.sprite.play('goblin_idle_');
+
   }
-  public playAnim(animKey:string)
-  {
-    this.sprite.play(animKey);
-  }
-  
+  public playAnim(animKey: string, duration = 0, repeat = -1) {
+   const anim=this.texturePrefix+animKey;
+   this.sprite.play(anim,true)
+
+}
+
 }

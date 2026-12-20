@@ -2,5 +2,6 @@ import { Player } from "../entities/Player";
 
 export class PlayerMap
 {
-    public player:Map<integer,Player>=new Map<integer,Player>();
+    public localPlayer?:Player;
+    public players:Map<string,Player>=new Map<string,Player>();
 }
