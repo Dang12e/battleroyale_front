@@ -1,20 +1,25 @@
 import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
-import { DefaultPlayerStats, StateCode, StatsEnum } from "../../schemas/PlayerState";
+import { ItemCode } from "../items/ItemLogicRegistery";
+import { DefaultPlayerStats, StateCode, StatsEnum, StaminaSettings } from "../../schemas/PlayerState";
 import { State, StateMachine } from "./StateMachine";
 import { DashState } from "./DashState";
 import { Run } from "./Run";
 import { UseItemState } from "./UseItemState";
 
 export class MoveState extends State {
+    public constructor() {
+        super(StateCode.walk);
+    }
+
     public handleTransition(stateMachine: StateMachine): void {
         const { input } = stateMachine.getContext();
 
-        if (hasAction(input.actions, ActionFlag.ROLL)) {
-            stateMachine.changeState(new DashState());
-        } else if (hasAction(input.actions, ActionFlag.USE_ITEM)) {
+        if (hasAction(input.actions, ActionFlag.USE_ITEM)) {
             stateMachine.changeState(new UseItemState());
+        } else if (hasAction(input.actions, ActionFlag.ROLL) && stateMachine.getContext().state.stamina >= StaminaSettings.rollCost) {
+            stateMachine.changeState(new DashState());
         }
-        else if (hasAction(input.actions, ActionFlag.RUN)) {
+        else if (hasAction(input.actions, ActionFlag.RUN) && stateMachine.getContext().state.stamina > 20) {
             stateMachine.changeState(new Run());
         }
     }
@@ -25,17 +30,26 @@ export class MoveState extends State {
         if(x===0 && y===0)
         {
             stateMachine.endState();
+            return;
         }
-        playerstate.x+=x*dt*DefaultPlayerStats.stats[StatsEnum.speed];
-        playerstate.y+=y*dt*DefaultPlayerStats.stats[StatsEnum.speed];
+        const direction=this.normalize(x,y);
+        playerstate.x+=direction.x*dt*DefaultPlayerStats.stats[StatsEnum.speed];
+        playerstate.y+=direction.y*dt*DefaultPlayerStats.stats[StatsEnum.speed];
+        playerstate.stamina=Math.min(
+            StaminaSettings.max,
+            playerstate.stamina+StaminaSettings.walkRecoveryPerSecond*dt
+        );
 
     }
     public enter(stateMachine: StateMachine): void {
         const playerstate=stateMachine.getContext().state;
         playerstate.state=StateCode.walk;
+        playerstate.itemcode=ItemCode.none;
+        playerstate.stateTimer=0;
+        
     }
     
-    public exit(stateMachine: StateMachine): void {
+    public exit(_stateMachine: StateMachine): void {
        
     }
 }

@@ -14,7 +14,8 @@ export class DragController {
 
   constructor(
     public scene: Scene,
-    public room:Room<MyRoomState>
+    public room:Room<MyRoomState>,
+    private readonly uiContainer:GameObjects.Layer
   ) {}
 
   public init(): void {
@@ -22,6 +23,7 @@ export class DragController {
     this.scene.input.on(
       Input.Events.DRAG_START,
       (pointer: Input.Pointer, gameObject: GameObjects.GameObject) => {
+        
         const meta = gameObject.getData("meta") as HitZoneMeta | undefined;
         if (!meta?.textureKey) return; // ô trống hoặc không có icon thì bỏ qua
 
@@ -30,17 +32,19 @@ export class DragController {
 
         this.ghost?.destroy();
         this.ghost = this.scene.add
-          .image(pointer.worldX, pointer.worldY, meta.textureKey)
+          .image(pointer.x, pointer.y, meta.textureKey)
           .setDisplaySize(46, 46)
           .setAlpha(0.75)
           .setDepth(9999);
+        this.uiContainer.add(this.ghost);
       }
     );
 
     // 2. Đang kéo: cho ghost chạy theo con trỏ
     this.scene.input.on(Input.Events.DRAG, (pointer: Input.Pointer) => {
+      
       if (!this.ghost) return;
-      this.ghost.setPosition(pointer.worldX, pointer.worldY);
+      this.ghost.setPosition(pointer.x, pointer.y);
     });
 
     // 3. Thả trúng một dropZone: lưu `to`
@@ -59,7 +63,7 @@ export class DragController {
     // 4. Kết thúc kéo (trúng dropZone hay thả ra ngoài đều chạy vào đây)
     this.scene.input.on(Input.Events.DRAG_END, () => {
       if (this.dragIntent.from) {
-        this.onIntent?.({ ...this.dragIntent });
+        this.onIntent();
       }
       this.cleanup();
     });
@@ -70,7 +74,7 @@ export class DragController {
     this.ghost = null;
     this.dragIntent = { from: undefined, to: undefined };
   }
-  private onIntent(intent:DragIntent)
+  private onIntent()
   {
     const from=this.dragIntent.from;
     const to=this.dragIntent.to;
@@ -78,11 +82,13 @@ export class DragController {
     if(from&&from.tag=='hotbar'&& !this.dragIntent.to)
     {
       this.room.send('drop',{index:from.index});
+      
       return;
     }
-    if(from&&to&&from.tag=='droplist'&& this.dragIntent.to &&to.tag=='hotbar')
+    if(from&&to&&from.tag=='droplist'&& this.dragIntent.to &&to.tag=='hotbar'&&typeof from.itemId==='string')
     {
-      this.room.send('pickup',{itemId:from.itemId,index:to.index});
+      this.room.send('pickup',{index:to.index,id:from.itemId});
+      
       return;
     }
     

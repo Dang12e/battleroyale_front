@@ -9,9 +9,9 @@ export enum ItemCode{
 export class ItemLogicRegistery
 {
     private static itemlogics: BaseItemLogic[] = [
-        new BaseItemLogic(0,'sword_',0,{active:0.5,end:1}),
-        new BaseItemLogic(1,'doing_',0,{active:1,end:1}),
-        new BaseItemLogic(2,'doing_',0,{active:3,end:3})
+        new BaseItemLogic(ItemCode.sword,'sword_','sword',10,{active:0.5,end:1}),
+        new BaseItemLogic(ItemCode.armor,'doing_','armor',0,{active:1,end:1}),
+        new BaseItemLogic(ItemCode.medkit,'doing_','medkit',10,{active:3,end:3})
     ];
     public static getItemLogic(code:number): BaseItemLogic
     {

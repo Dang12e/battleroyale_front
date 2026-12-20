@@ -1,10 +1,10 @@
-import { GameObjects, Scene } from "phaser";
+import { GameObjects, Scene,Math as PhaserMath } from "phaser";
 import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 
 
 export interface StatusBarsUIOptions {
   scene: Scene;
-  parent?: GameObjects.Container;
+  parent?: GameObjects.Layer;
   x?: number;
   y?: number;
   width?: number;
@@ -88,7 +88,7 @@ export class StatusBarsUI extends GameObjects.Container {
     const prevRatio = this.maxHp > 0 ? this.hp / this.maxHp : 1;
 
     this.maxHp = Math.max(1, maxHp);
-    this.hp = Phaser.Math.Clamp(hp, 0, this.maxHp);
+    this.hp = PhaserMath.Clamp(hp, 0, this.maxHp);
     const nextRatio = this.hp / this.maxHp;
 
     this.redrawHp();
@@ -115,7 +115,7 @@ export class StatusBarsUI extends GameObjects.Container {
 
   public setStamina(stamina: number, maxStamina = this.maxStamina): void {
     this.maxStamina = Math.max(1, maxStamina);
-    this.stamina = Phaser.Math.Clamp(stamina, 0, this.maxStamina);
+    this.stamina = PhaserMath.Clamp(stamina, 0, this.maxStamina);
     this.redrawStamina();
   }
 

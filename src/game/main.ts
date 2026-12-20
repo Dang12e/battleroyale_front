@@ -35,13 +35,14 @@ const config: Phaser.Types.Core.GameConfig = {
         },
     },
     scene: [
+        BattleRoyale,
         AtlasTestScene,
         Boot,
         Preloader,
         MainMenu,
         MainGame,
-        GameOver,
-        BattleRoyale,
+        GameOver
+        
         
     ]
     

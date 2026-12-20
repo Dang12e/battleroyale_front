@@ -2,17 +2,20 @@ import { Input, Scene } from "phaser"
 import { ActionFlag, addAction, PlayerInputType } from "../../../schemas/PlayerInput";
 import { InputModule } from "../InputModle";
 import { Room } from "@colyseus/sdk";
-import { data, ui } from "../../eventEmitter/EventEmiter";
+import { DataEventEmitter } from "../../eventEmitter/EventEmiter";
+
 
 export class KeyboardInput extends InputModule
 {
     private readonly wasd:KeyboardKeys;
     private readonly actionKeys: ActionKeys;
     private readonly hotbarKeys:HotbarKey;
+    private readonly useKey:Input.Keyboard.Key|undefined;
     constructor(scene:Scene,lastestInput:PlayerInputType,room:Room)
     {
         super(scene,lastestInput,room);
         const input =scene.input;
+        this.useKey=input.keyboard?.addKey(Input.Keyboard.KeyCodes.J);
         this.wasd={
             keyA:input.keyboard?.addKey(Input.Keyboard.KeyCodes.A),
             keyD:input.keyboard?.addKey(Input.Keyboard.KeyCodes.D),
@@ -45,39 +48,53 @@ export class KeyboardInput extends InputModule
         if(this.wasd.keyS?.isDown) my+=1;
         if(this.wasd.keyW?.isDown) my-=1;
 
+        if(mx!==0 || my!==0) lastestInput.actions=addAction(lastestInput.actions,ActionFlag.WALK);
         if(this.actionKeys.keyShift?.isDown) lastestInput.actions=addAction(lastestInput.actions,ActionFlag.RUN);
-        if(this.actionKeys.keySpace?.isDown) lastestInput.actions=addAction(lastestInput.actions,ActionFlag.ROLL);
+        if(this.actionKeys.keySpace&&Input.Keyboard.JustDown(this.actionKeys.keySpace)) {
+            lastestInput.actions=addAction(lastestInput.actions,ActionFlag.ROLL);
+        }
 
         this.lastestInput.moveX=mx;
         this.lastestInput.moveY=my;
 
         if(this.hotbarKeys.key1?.isDown) {
-            lastestInput.selectedSlot=0;
-            ui.emit('hotbar:select',0);
+            this.selectSlot(0);
+            
             
         }
         else if(this.hotbarKeys.key2?.isDown) {
-            lastestInput.selectedSlot=1;
-            ui.emit('hotbar:select',1);
+            this.selectSlot(1);
+            
             
         }
         else if(this.hotbarKeys.key3?.isDown) {
-            lastestInput.selectedSlot=2;
-            ui.emit('hotbar:select',2);
+            this.selectSlot(2);
+          
             
         }
         else if(this.hotbarKeys.key4?.isDown) {
-            lastestInput.selectedSlot=3;
-            ui.emit('hotbar:select',3);
+            this.selectSlot(3);
+           
             
         }
         else if(this.hotbarKeys.key5?.isDown) {
-            lastestInput.selectedSlot=4;
-            ui.emit('hotbar:select',4);
+            this.selectSlot(4);
+           
             
+        }
+        if(this.useKey&&Input.Keyboard.JustDown(this.useKey))
+        {
+            lastestInput.actions=addAction(lastestInput.actions,ActionFlag.USE_ITEM);
         }
        
 
+    }
+
+    private selectSlot(slot: number): void {
+        if (this.lastestInput.selectedSlot !== slot) {
+            this.lastestInput.selectedSlot = slot;
+            DataEventEmitter.emiiter.emit("hotbar:select", slot);
+        }
     }
 }
 

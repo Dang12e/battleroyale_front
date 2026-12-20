@@ -54,9 +54,19 @@ export class GridData {
 
         return grid;
     }
+    public getGridPos(worldX:number,worldY:number):GridPos
+    {
+        const col=Math.floor((worldX-this.offsetX)/this.cellSize);
+        const row=Math.floor((worldY-this.offsetY)/this.cellSize);
+        return {
+            x:Math.max(0,Math.min(this.width-1,col)),
+            y:Math.max(0,Math.min(this.height-1,row))
+        };
+    }
+
     public getCell(gridPos:GridPos)
     {
-        return this.cells[gridPos.x][gridPos.y];
+        return this.cells[gridPos.y][gridPos.x];
     }
 
 

@@ -1,5 +1,5 @@
 import { Scene } from "phaser";
-import { clearAllAction, PlayerInputType } from "../../schemas/PlayerInput";
+import { clearAllAction, PlayerInput, PlayerInputType } from "../../schemas/PlayerInput";
 import { PlayerState } from "../../schemas/PlayerState";
 import { InputHandle, Predict, Room } from "@colyseus/sdk";
 import { KeyboardInput } from "./Keyboard/KeyboardInput";
@@ -7,8 +7,18 @@ import { InputModule } from "./InputModle";
 
 export class InputHandler{
 
-    private lastestInput :PlayerInputType;
-    private snapshotInput:PlayerInputType;
+    private lastestInput: PlayerInputType = new PlayerInput({
+        moveX: 0,
+        moveY: 0,
+        selectedSlot: 0,
+        actions: clearAllAction()
+    });
+    private snapshotInput: PlayerInputType = new PlayerInput({
+        moveX: 0,
+        moveY: 0,
+        selectedSlot: 0,
+        actions: clearAllAction()
+    });
     private inputModules: InputModule[]=[];
     constructor(private scene:Scene,private room:Room,private roomInput:InputHandle<PlayerInputType>,private predict:Predict){ }
     public init()
@@ -21,8 +31,6 @@ export class InputHandler{
         this.snapshotInput.actions=this.lastestInput.actions;
         this.snapshotInput.moveX=this.lastestInput.moveX;
         this.snapshotInput.moveY=this.lastestInput.moveY;
-        this.snapshotInput.targetX=this.lastestInput.targetX;
-        this.snapshotInput.targetY=this.lastestInput.targetY;
         this.snapshotInput.selectedSlot=this.lastestInput.selectedSlot;
        return this.snapshotInput;
     }
@@ -52,11 +60,15 @@ export class InputHandler{
         inputdata.moveX=input.moveX;
         inputdata.moveY=input.moveY;
         inputdata.actions=input.actions;
-        inputdata.targetX=input.targetX;
-        inputdata.targetY=input.targetY;
         inputdata.selectedSlot=input.selectedSlot;
         this.roomInput.send();
+        //console.log(`moveX: ${inputdata.moveX}, moveY: ${inputdata.moveY}, actions: ${inputdata.actions}, targetX: ${inputdata.targetX}, targetY: ${inputdata.targetY}, selectedSlot: ${inputdata.selectedSlot}`);
         this.lastestInput.actions=clearAllAction();
+        
+    }
+    public getLastestInput()
+    {
+        return this.lastestInput;
     }
    
 }

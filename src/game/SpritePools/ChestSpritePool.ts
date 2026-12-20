@@ -5,14 +5,14 @@ export class ChestSpritePool {
   private readonly pool: Phaser.GameObjects.Sprite[] = [];
   private readonly textureKey: string;
   private readonly frame?: string | number;
-  private readonly parent?: Phaser.GameObjects.Container;
+  private readonly parent?: Phaser.GameObjects.Layer;
 
   constructor(
     scene: Phaser.Scene,
     textureKey: string,
     initialCount = 10,
     frame?: string | number,
-    parent?: Phaser.GameObjects.Container
+    parent?: Phaser.GameObjects.Layer
   ) {
     this.scene = scene;
     this.textureKey = textureKey;
@@ -53,8 +53,8 @@ export class ChestSpritePool {
 
   private createSprite(): Phaser.GameObjects.Sprite {
     const sprite = this.scene.add.sprite(0, 0, this.textureKey, this.frame);
-    this.parent?.add(sprite);
     sprite.setDepth(16);
+    this.parent?.add(sprite);
     sprite.setActive(false);
     sprite.setVisible(false);
     return sprite;

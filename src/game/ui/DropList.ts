@@ -24,7 +24,9 @@ export interface DropListUIOptions {
   iconEmptyKey: string;
   gridData:GridData; // có hàm getCell(x,y), cell có Array<ItemState>
   localPlayer:Player; //có gridPos= {x,y}
-  parent?: GameObjects.Container; // Container cha để gắn DropListUI vào
+  parent?: GameObjects.Layer; // Layer cha để gắn DropListUI vào
+  x?: number;
+  y?: number;
   poolSize?: number;
   cardWidth?: number;
   cardHeight?: number;
@@ -45,13 +47,14 @@ export class DropListUI extends GameObjects.Container {
   private isDirty:boolean=false;
 
   public constructor(options: DropListUIOptions) {
-    super(options.scene, 0, 0);
+    super(options.scene, options.x ?? 0, options.y ?? 0);
     this.bgKey = options.bgKey;
     this.iconEmptyKey = options.iconEmptyKey;
     this.cardWidth = options.cardWidth ?? 180;
     this.cardHeight = options.cardHeight ?? 52;
     this.gap = options.gap ?? 6;
     this.localPlayer=options.localPlayer
+    console.log("DropListUI constructor",this.localPlayer);
     if (options.parent) {
       options.parent.add(this);
     } else {
@@ -65,23 +68,30 @@ export class DropListUI extends GameObjects.Container {
   {
     DataEventEmitter.emiiter.on('items:add',(item:ItemState)=>
     {
-      if(this.currentCell.x==item.x&&this.currentCell.y==item.y)
+      
+      if(this.currentCell&&this.currentCell.col==item.x&&this.currentCell.row==item.y)
         {
           this.isDirty=true;
+          console.log('isDirty');
       }
     });
     DataEventEmitter.emiiter.on('items:remove',(item:ItemState)=>
     {
-      if(this.currentCell.x==item.x&&this.currentCell.y==item.y)
+     
+      if(this.currentCell&&this.currentCell.col==item.x&&this.currentCell.row==item.y)
         {
           this.isDirty=true;
+           console.log('isDirty');
       }
     })
   }
   override update(_time:number,delta:number): void {
+    
+      if(!this.localPlayer) return;
       const gridPos=this.localPlayer.gridPos;
       const newCell= this.gridData.getCell(gridPos);
-      if(newCell!=this.currentCell)
+      
+      if(newCell!=this.currentCell||this.isDirty)
       {
         this.currentCell=newCell;
         this.handleDropListChange(this.currentCell.itemsList);
@@ -106,21 +116,21 @@ export class DropListUI extends GameObjects.Container {
         card.root.setPosition(0, i * (this.cardHeight + this.gap));
 
         card.icon
-          .setTexture(ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? "")
+          .setTexture(ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? "")
           .setDisplaySize(this.cardHeight - 12, this.cardHeight - 12)
           .setVisible(true);
 
         const text =
           item.durability !== undefined
-            ? `${ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? ""} (${item.durability})`
-            : ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? "";
+            ? `${ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? ""} (${item.durability})`
+            : ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? "";
         card.label.setText(text);
 
         // 2. Cập nhật metadata cho DragController
         meta.tag='droplist';
         meta.index = i;
         meta.itemId = item.itemId;
-        meta.textureKey = ItemLogicRegistery.getItemLogic(item.code)?.animKey;
+        meta.textureKey = ItemLogicRegistery.getItemLogic(item.code)?.iconKey;
 
         // 3. Bật tương tác & kéo
         card.hitZone.setInteractive({ useHandCursor: true });
@@ -174,6 +184,7 @@ export class DropListUI extends GameObjects.Container {
         .zone(this.cardWidth / 2, this.cardHeight / 2, this.cardWidth, this.cardHeight)
         .setData("meta", metadata)
         .setInteractive({ useHandCursor: true });
+      
 
       // Mặc định khóa khi mới tạo (nằm trong pool chờ)
       hitZone.disableInteractive();

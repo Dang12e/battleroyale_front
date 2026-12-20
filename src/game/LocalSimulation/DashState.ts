@@ -1,14 +1,13 @@
+import { ItemCode } from "../items/ItemLogicRegistery";
 import { DefaultPlayerStats, speedModifier, StaminaSettings, StateCode, StatsEnum, timming } from "../../schemas/PlayerState";
-import { Player } from "../entities/Player";
 import { State, StateMachine } from "./StateMachine";
 
 export class DashState extends State {
-    public handleTransition(stateMachine: StateMachine): void {
-        const context = stateMachine.getContext();
+    public constructor() {
+        super(StateCode.dash);
+    }
 
-        if (context.timer >= timming.dash) {
-            stateMachine.endState();
-        }
+    public handleTransition(stateMachine: StateMachine): void {
     }
     public enter(stateMachine: StateMachine): void {
         const context = stateMachine.getContext();
@@ -17,19 +16,21 @@ export class DashState extends State {
             stateMachine.endState();
             return;
         }
-        context.timer = 0;
+        context.state.stamina-=StaminaSettings.rollCost;
         context.state.state=StateCode.dash;
+        context.state.itemcode=ItemCode.none;
+        context.state.stateTimer=timming.dash;
+        
     }
     public update(stateMachine: StateMachine,dt:number): void {
         const context = stateMachine.getContext();
         const playerstate=context.state;
         const input=context.input;
-        const {x,y}= {x:input.moveX,y:input.moveY};
-        context.timer += dt;
+        const {x,y}=this.normalize(input.moveX,input.moveY);
         playerstate.x+=x*dt*DefaultPlayerStats.stats[StatsEnum.speed]*speedModifier.dash;
         playerstate.y+=y*dt*DefaultPlayerStats.stats[StatsEnum.speed]*speedModifier.dash;
     }
-    public exit(stateMachine: StateMachine): void {
+    public exit(_stateMachine: StateMachine): void {
         
     }
 }

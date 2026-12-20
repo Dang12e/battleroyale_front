@@ -1,17 +1,26 @@
 import { StateCode } from "../../schemas/PlayerState";
+import { ItemCode } from "../items/ItemLogicRegistery";
 import { State, StateMachine } from "./StateMachine";
 
 export class DeathState extends State {
-    public handleTransition(stateMachine: StateMachine): void {
+    public constructor() {
+        super(StateCode.death);
+    }
+
+    public handleTransition(_stateMachine: StateMachine): void {
         
     }
     public enter(stateMachine: StateMachine): void {
-        stateMachine.getContext().state.state=StateCode.death;
+        const state=stateMachine.getContext().state;
+        state.state=StateCode.death;
+        state.itemcode=ItemCode.none;
+        state.stateTimer=0;
+        
     }
-    public update(stateMachine: StateMachine,dt:number): void {
+    public update(_stateMachine: StateMachine,_dt:number): void {
       
     }
-    public exit(stateMachine: StateMachine): void {
+    public exit(_stateMachine: StateMachine): void {
         
     }
 }

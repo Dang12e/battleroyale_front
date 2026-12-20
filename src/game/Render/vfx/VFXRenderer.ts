@@ -4,7 +4,7 @@ import { Animations, GameObjects, Scene } from "phaser";
 export interface SpawnExplosionOptions {
   /** Tỉ lệ scale, mặc định 1 */
   scale?: number;
-  /** Độ sâu hiển thị (z-index), mặc định 20 */
+  /** Độ sâu hiển thị (z-index), mặc định 30 */
   depth?: number;
   /** Màu tint (vd: 0xffaa00), null để bỏ tint */
   tint?: number | null;
@@ -30,6 +30,7 @@ export class ExplosionVfxPool {
   private player: GameObjects.Container | null;
   private readonly cellSize: number;
   private readonly visibleRadius: number;
+  private readonly parent?: GameObjects.Layer;
 
   private readonly radiusSq: number;
   private readonly pool: GameObjects.Sprite[] = [];
@@ -45,7 +46,8 @@ export class ExplosionVfxPool {
     scene: Scene,
     player: GameObjects.Container | null,
     cellSize: number,
-    visibleRadius: number
+    visibleRadius: number,
+    parent?: GameObjects.Layer
   ) {
     this.keyAnimation = keyAnimation;
     this.keyTexture = keyTexture;
@@ -54,6 +56,7 @@ export class ExplosionVfxPool {
     this.player = player;
     this.cellSize = cellSize;
     this.visibleRadius = visibleRadius;
+    this.parent = parent;
 
     this.radiusSq =
       Number.isFinite(visibleRadius) && visibleRadius > 0
@@ -64,7 +67,9 @@ export class ExplosionVfxPool {
       const sprite = scene.add
         .sprite(0, 0, keyTexture)
         .setActive(false)
-        .setVisible(false);
+        .setVisible(false)
+        .setDepth(30);
+      this.parent?.add(sprite);
 
       sprite.setData(ExplosionVfxPool.DATA_EXPIRE_AT, 0);
       sprite.setData(ExplosionVfxPool.DATA_SPAWNED_AT, 0);
@@ -113,7 +118,7 @@ export class ExplosionVfxPool {
   ): GameObjects.Sprite | null {
     const {
       scale = 1,
-      depth = 20,
+      depth = 30,
       tint = null,
       ttlMs = 1500,
       ignoreRadius = false,
@@ -131,7 +136,7 @@ export class ExplosionVfxPool {
     const now = this.scene.time.now;
 
     sprite.stop();
-    sprite.setTexture(this.keyTexture);
+    sprite.setTexture(this.keyTexture,0);
     sprite.setPosition(worldX, worldY);
     sprite.setRotation(0);
     sprite.setScale(scale);

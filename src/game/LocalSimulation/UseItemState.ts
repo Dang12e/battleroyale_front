@@ -1,38 +1,42 @@
 import { nullItemState } from "../../schemas/ItemState";
 import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
 import { StateCode } from "../../schemas/PlayerState";
-import { ItemLogicRegistery } from "../items/ItemLogicRegistery";
+import { ItemCode, ItemLogicRegistery } from "../items/ItemLogicRegistery";
 import { DashState } from "./DashState";
 import { State, StateMachine } from "./StateMachine";
 
 export class UseItemState extends State {
+    public constructor() {
+        super(StateCode.useItem);
+    }
+
     public handleTransition(stateMachine: StateMachine): void {
         const input = stateMachine.getContext().input;
         if(hasAction(input.actions,ActionFlag.ROLL)) stateMachine.changeState(new DashState());
     }
     public enter(stateMachine: StateMachine): void {
         const context=stateMachine.getContext();
+        context.state.stateTimer=0;
        const slot=context.input.selectedSlot;
-       const item=context.Inventory.getItemAtSlot(slot);
-       if(item &&item!=nullItemState)
-       {
-        const itemlogic=ItemLogicRegistery.getItemLogic(item.code);
-        if(itemlogic) context.timer=itemlogic.timeline.end;
-        context.state.state=StateCode.useItem;
-       }
-        
-    }
-    public update(stateMachine: StateMachine,dt:number): void {
-       
-       const context =stateMachine.getContext();
-       context.timer=Math.max(0,context.timer-dt);
-       if(context.timer<=0)
+       const item=context.hotbar.getItemAtSlot(slot);
+       const itemLogic=item&&item!==nullItemState&&item.code!==ItemCode.none
+           ?ItemLogicRegistery.getItemLogic(item.code)
+           :undefined;
+       if(!item||item===nullItemState||item.code===ItemCode.none||!itemLogic||context.state.stamina<itemLogic.staminaCost)
        {
         stateMachine.endState();
+        return;
        }
-       
+       context.state.stamina-=itemLogic.staminaCost;
+       context.state.state=StateCode.useItem;
+       context.state.itemcode=item.code;
+       context.state.stateTimer=itemLogic.timeline.end;
+      
+        
     }
-    public exit(stateMachine: StateMachine): void {
+    public update(_stateMachine: StateMachine,_dt:number): void {
+    }
+    public exit(_stateMachine: StateMachine): void {
         
     }
 }

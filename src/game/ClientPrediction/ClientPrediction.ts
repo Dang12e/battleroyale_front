@@ -1,24 +1,24 @@
-import { InputHandle, Predict, Room } from "@colyseus/sdk";
+import { InputHandle, Predict, Reconciler, Room } from "@colyseus/sdk";
+import type { Data } from "@colyseus/schema";
 import { PlayerInput, PlayerInputType } from "../../schemas/PlayerInput";
 import { PlayerState } from "../../schemas/PlayerState";
-import { Player } from "../entities/Player";
 
 export type ApplyPlayerInputFn = (
   state: PlayerState,
-  cmd: PlayerInputType,
+  cmd: Data<PlayerInputType>,
   dt: number
 ) => void;
 
 export class ClientPrediction {
   private readonly predict: Predict;
   private readonly roomInput: InputHandle<PlayerInputType>;
-  private reconcilerHandle?: ReturnType<Predict["reconciler"]>;
+  private reconcilerHandle?: Reconciler<PlayerState, Data<PlayerInputType>>;
 
   constructor(
     room: Room,
     private readonly applyInput: ApplyPlayerInputFn
   ) {
-    this.predict = Predict.get(room, { mode: "lerp", delay: 100 });
+    this.predict = Predict.get(room, { mode: "lerp", delay: 120 });
     this.roomInput = room.input({ type: PlayerInput });
     this.predict.attachAll("players", { mode: "lerp", fields: ["x", "y"] });
   }
@@ -27,8 +27,7 @@ export class ClientPrediction {
     this.reconcilerHandle = this.predict.reconciler(self, {
       input: this.roomInput,
       step: (ctx, state, cmd) => {
-        
-        this.applyInput(state, cmd as PlayerInputType, ctx.dt);
+        this.applyInput(state, cmd, ctx.dt);
       },
       smoothMs: 65,
     });
@@ -42,6 +41,10 @@ export class ClientPrediction {
 
   public getReconciler() {
     return this.reconcilerHandle;
+  }
+
+  public getReconciledState(): PlayerState | undefined {
+    return this.reconcilerHandle?.state;
   }
 
   public getRoomInput()

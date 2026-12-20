@@ -4,8 +4,8 @@ import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 
 export class HotbarData{
     public slots: Array<ItemState>=[];
-    public equipedIndex:number;
-    public selectedIndex:number;
+    public equipedIndex:number | null = null;
+    public selectedIndex:number | null = 0;
     public init()
     {
         for(let i=0;i<5;i++)
@@ -34,5 +34,6 @@ export class HotbarData{
         this.selectedIndex=slot;
         DataEventEmitter.emiiter.emit("hotbar:select",slot)
     }
+    
     
 }

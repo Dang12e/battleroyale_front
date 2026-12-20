@@ -2,8 +2,8 @@
 import { GameObjects, Scene } from "phaser";
 import { HitZoneMeta } from "./HitzoneMeta";
 import { DataEventEmitter} from "../eventEmitter/EventEmiter";
-import { ItemState, nullItemState } from "../../schemas/ItemState";
-import { ItemLogicRegistery } from "../items/ItemLogicRegistery";
+import { ItemState } from "../../schemas/ItemState";
+import { ItemCode, ItemLogicRegistery } from "../items/ItemLogicRegistery";
 
 export interface SlotView {
   root: GameObjects.Container;
@@ -19,25 +19,34 @@ export interface HotbarUIOptions {
   scene: Scene;
   bgKey: string;
   iconEmptyKey: string;
+  parent?: GameObjects.Layer;
+  x?: number;
+  y?: number;
   slotSize?: number;
   gap?: number;
 }
 
-export class HotbarUI extends Phaser.GameObjects.Container {
+export class HotbarUI extends GameObjects.Container {
   public readonly slots: SlotView[] = [];
   private readonly bgKey: string;
   private readonly slotSize: number;
   private readonly gap: number;
   private readonly defaultIconKey: string;
+  private selectedSlot: number | null = 0;
+  private hoveredSlot: number | null = null;
 
 
   public constructor(options: HotbarUIOptions) {
-    super(options.scene, 0, 0);
+    super(options.scene, options.x ?? 0, options.y ?? 0);
     this.bgKey = options.bgKey;
     this.slotSize = options.slotSize ?? 64;
     this.gap = options.gap ?? 8;
     this.defaultIconKey = options.iconEmptyKey;
-    options.scene.add.existing(this);
+    if (options.parent) {
+      options.parent.add(this);
+    } else {
+      options.scene.add.existing(this);
+    }
     this.createSlots(5);
   }
 
@@ -53,18 +62,26 @@ export class HotbarUI extends Phaser.GameObjects.Container {
     if (!tslot) return;
 
     const metadata = tslot.hitZone.getData("meta") as HitZoneMeta;
-    if (item != nullItemState) {
-      tslot.durabilityText.setText("" + item.durability);
+    const itemLogic = item && item.code !== ItemCode.none
+      ? ItemLogicRegistery.getItemLogic(item.code)
+      : undefined;
+
+    if (!item || item.code === ItemCode.none || !itemLogic) {
+      tslot.durabilityText.setText("");
       tslot.icon
-        .setTexture(ItemLogicRegistery.getItemLogic(item.code)?.animKey ?? "")
+        .setTexture(this.defaultIconKey)
         .setDisplaySize(this.slotSize * 0.72, this.slotSize * 0.72)
         .setVisible(true);
-      metadata.textureKey = ItemLogicRegistery.getItemLogic(item.code)?.animKey;
-    } else {
-      tslot.durabilityText.setText("");
-      tslot.icon.setVisible(false);
       metadata.textureKey = undefined;
+      return;
     }
+
+    tslot.durabilityText.setText("" + item.durability);
+    tslot.icon
+      .setTexture(itemLogic.iconKey)
+      .setDisplaySize(this.slotSize * 0.72, this.slotSize * 0.72)
+      .setVisible(true);
+    metadata.textureKey = itemLogic.iconKey;
   }
 
   public equip(slot: number | null): void {
@@ -74,8 +91,13 @@ export class HotbarUI extends Phaser.GameObjects.Container {
   }
 
   public select(slot: number | null): void {
+    this.selectedSlot = slot;
+    this.updateSelectFrames();
+  }
+
+  private updateSelectFrames(): void {
     for (let i = 0; i < this.slots.length; i++) {
-      this.slots[i].selectFrame.setVisible(i === slot);
+      this.slots[i].selectFrame.setVisible(i === this.selectedSlot || i === this.hoveredSlot);
     }
   }
 
@@ -91,6 +113,7 @@ export class HotbarUI extends Phaser.GameObjects.Container {
         .image(this.slotSize / 2, this.slotSize / 2, this.defaultIconKey)
         .setOrigin(0.5);
       icon.setDisplaySize(this.slotSize * 0.72, this.slotSize * 0.72);
+      
 
       const durabilityText = this.scene.add
         .text(this.slotSize - 4, this.slotSize - 3, "", {
@@ -102,9 +125,9 @@ export class HotbarUI extends Phaser.GameObjects.Container {
 
       const equipText = this.scene.add
         .text(4, 2, "E", {
-          fontSize: "13px",
+          fontSize: "20px",
           fontStyle: "bold",
-          color: "#69db7c",
+          color: "#e74c3c",
         })
         .setOrigin(0, 0)
         .setVisible(false);
@@ -118,12 +141,23 @@ export class HotbarUI extends Phaser.GameObjects.Container {
       const metadata: HitZoneMeta = { index: i, tag: "hotbar" };
       const hitZone = this.scene.add
         .zone(this.slotSize / 2, this.slotSize / 2, this.slotSize, this.slotSize)
-        .setInteractive({ useHandCursor: true })
+        .setInteractive({ useHandCursor: true, dropZone: true })
         .setData("meta", metadata);
+      hitZone.on("pointerover", () => {
+        this.hoveredSlot = i;
+        this.updateSelectFrames();
+      });
+      hitZone.on("pointerout", () => {
+        if (this.hoveredSlot === i) {
+          this.hoveredSlot = null;
+          this.updateSelectFrames();
+        }
+      });
       this.scene.input.setDraggable(hitZone);
       root.add([bg, icon, durabilityText, equipText, selectFrame, hitZone]);
       this.add(root);
       this.slots.push({ root, bg, icon, durabilityText, equipText, selectFrame, hitZone });
     }
+    this.updateSelectFrames();
   }
 }
