@@ -5,7 +5,8 @@ export interface GridDataConfig {
     offsetY?: number;
     width: number;     // number of columns
     height: number;    // number of rows
-    cellSize: number;  // cell size in pixels
+    cellSize: number; 
+    collision?:boolean[][]; // cell size in pixels
 }
 
 export class GridData {
@@ -30,10 +31,10 @@ export class GridData {
         this.height = Math.floor(config.height);
         this.cellSize = config.cellSize;
 
-        this.cells = this.createCells();
+        this.cells = this.createCells(config.collision);
     }
 
-    private createCells(): Cell[][] {
+    private createCells(collision:boolean[][]|undefined): Cell[][] {
         const grid: Cell[][] = [];
 
         for (let row = 0; row < this.height; row++) {
@@ -46,6 +47,7 @@ export class GridData {
                         offsetX: this.offsetX,
                         offsetY: this.offsetY,
                         cellSize: this.cellSize,
+                        isWall:(collision)? collision[row][col]:false,
                     })
                 );
             }
@@ -68,7 +70,15 @@ export class GridData {
     {
         return this.cells[gridPos.y][gridPos.x];
     }
-
+    public getCellbyWorldPos(worldX:number,worldY:number) :Cell|undefined
+    {
+        const col=Math.floor((worldX-this.offsetX)/this.cellSize);
+        const row=Math.floor((worldY-this.offsetY)/this.cellSize);
+        if (col < 0 || col >= this.width || row < 0 || row >= this.height) {
+            return undefined;
+        }
+        return this.cells[row][col];
+    }
 
 }
 

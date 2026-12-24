@@ -1,6 +1,7 @@
 import { ItemCode } from "../items/ItemLogicRegistery";
 import { DefaultPlayerStats, speedModifier, StaminaSettings, StateCode, StatsEnum, timming } from "../../schemas/PlayerState";
 import { State, StateMachine } from "./StateMachine";
+import { CollisionLogic } from "../CollisionLogic/CollisionLogic";
 
 export class DashState extends State {
     public constructor() {
@@ -27,8 +28,8 @@ export class DashState extends State {
         const playerstate=context.state;
         const input=context.input;
         const {x,y}=this.normalize(input.moveX,input.moveY);
-        playerstate.x+=x*dt*DefaultPlayerStats.stats[StatsEnum.speed]*speedModifier.dash;
-        playerstate.y+=y*dt*DefaultPlayerStats.stats[StatsEnum.speed]*speedModifier.dash;
+        const speed=(DefaultPlayerStats.stats[StatsEnum.speed]+(playerstate.modifiers?.[StatsEnum.speed] ?? 0))*speedModifier.dash;
+        CollisionLogic.movePlayerWithCollisionLogic(playerstate,speed,x,y,dt,context.gridData);
     }
     public exit(_stateMachine: StateMachine): void {
         

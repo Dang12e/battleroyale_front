@@ -27,7 +27,10 @@ export class AnimRegistry {
             { textureKey: "goblin", prefix: "run_",  frameRate: 12, repeat: -1 },
             { textureKey: "goblin", prefix: "roll_", frameRate: 15, repeat: 0  },
             {textureKey:"goblin",prefix:"doing_",repeat:-1},
-            {textureKey:"goblin",prefix:"sword_",frameRate:12,repeat:0}
+            {textureKey:"goblin",prefix:"sword_",frameRate:12,repeat:0},
+            {textureKey:"goblin",prefix:"death_",repeat:0},
+            {textureKey:"goblin",prefix:"hammer_",frameRate:12,repeat:0},
+            {textureKey:"goblin",prefix:"axe_",frameRate:12,repeat:0},
             // Sau này thêm nhân vật/quái mới chỉ cần thêm dòng vào đây
             // { textureKey: "knight", prefix: "idle_", frameRate: 8, repeat: -1 },
         ];

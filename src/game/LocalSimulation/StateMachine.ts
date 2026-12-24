@@ -3,6 +3,7 @@ import { PlayerInputType } from "../../schemas/PlayerInput";
 import { PlayerState, StateCode } from "../../schemas/PlayerState";
 import { Player } from "../entities/Player";
 import { HotbarData } from "../gamedata/HotbarData";
+import { GridData } from "../gamedata/GridData";
 
 
 export class StateMachine{
@@ -61,5 +62,6 @@ export interface Context{
     input:Data<PlayerInputType>,
     state:PlayerState,
     player:Player,
-    hotbar:HotbarData
+    hotbar:HotbarData,
+    gridData:GridData
 }

@@ -4,7 +4,7 @@ import { Animations, GameObjects, Scene } from "phaser";
 export interface SpawnExplosionOptions {
   /** Tỉ lệ scale, mặc định 1 */
   scale?: number;
-  /** Độ sâu hiển thị (z-index), mặc định 30 */
+  /** Độ sâu hiển thị (z-index), mặc định theo tọa độ Y */
   depth?: number;
   /** Màu tint (vd: 0xffaa00), null để bỏ tint */
   tint?: number | null;
@@ -68,7 +68,7 @@ export class ExplosionVfxPool {
         .sprite(0, 0, keyTexture)
         .setActive(false)
         .setVisible(false)
-        .setDepth(30);
+        .setDepth(0);
       this.parent?.add(sprite);
 
       sprite.setData(ExplosionVfxPool.DATA_EXPIRE_AT, 0);
@@ -118,7 +118,7 @@ export class ExplosionVfxPool {
   ): GameObjects.Sprite | null {
     const {
       scale = 1,
-      depth = 30,
+      depth = worldY + 1,
       tint = null,
       ttlMs = 1500,
       ignoreRadius = false,

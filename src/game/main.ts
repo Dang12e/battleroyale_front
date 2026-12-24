@@ -8,6 +8,7 @@ import { BattleRoyale } from './scenes/BattleRoyale';
 
 import * as Phaser from 'phaser';
 import { AtlasTestScene } from './scenes/AtlasTestScene';
+import { LobbyScene } from './scenes/LobbyScene';
 
 
 
@@ -35,10 +36,11 @@ const config: Phaser.Types.Core.GameConfig = {
         },
     },
     scene: [
-        BattleRoyale,
-        AtlasTestScene,
         Boot,
         Preloader,
+        LobbyScene,
+        BattleRoyale,
+        AtlasTestScene,
         MainMenu,
         MainGame,
         GameOver

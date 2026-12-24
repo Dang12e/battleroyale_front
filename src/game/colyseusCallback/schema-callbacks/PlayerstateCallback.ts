@@ -29,28 +29,13 @@ export class PlayerCallBacks{
     if(player.sessionId==room.sessionId)
     {
         players.localPlayer=newplayer;
-        const reference=scene.add.container(player.x,player.y);
-        const ruler=scene.add.graphics();
-        ruler.lineStyle(2,0x22d3ee,0.85);
-        ruler.lineBetween(-80,28,80,28);
-        for(let x=-80;x<=80;x+=16)
-        {
-            const tickHeight=x%32===0?14:8;
-            ruler.lineBetween(x,28-tickHeight/2,x,28+tickHeight/2);
-        }
-        const startLabel=scene.add.text(0,48,"START",{
-            fontSize:"10px",
-            fontStyle:"bold",
-            color:"#22d3ee",
-            stroke:"#000000",
-            strokeThickness:2
-        }).setOrigin(0.5,0);
-        reference.add([ruler,startLabel]);
-        reference.setDepth(10);
-        gameLayers.addToWorld(reference);
         onLocalPlayer(newplayer,player);
         clientPredict.init(player);
         gameLayers.followPlayer(newplayer);
+         callback.listen(player,"dir",(dir:boolean,_previousDir:boolean)=>
+         {
+             DataEventEmitter.emiiter.emit("dir:change",dir);
+         })
          callback.listen(player,"hp",(cur:number,_pre:number)=>
         {
             const maxhp=DefaultPlayerStats.stats[StatsEnum.maxHp]+player.modifiers[StatsEnum.maxHp];

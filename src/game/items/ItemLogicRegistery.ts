@@ -4,14 +4,18 @@ export enum ItemCode{
     none=-1,
     sword=0,
     armor=1,
-    medkit=2
+    medkit=2,
+    hammer=3,
+    axe=4
 }
 export class ItemLogicRegistery
 {
     private static itemlogics: BaseItemLogic[] = [
-        new BaseItemLogic(ItemCode.sword,'sword_','sword',10,{active:0.5,end:1}),
+        new BaseItemLogic(ItemCode.sword,'sword_','sword',10,{active:0.6,end:1}),
         new BaseItemLogic(ItemCode.armor,'doing_','armor',0,{active:1,end:1}),
-        new BaseItemLogic(ItemCode.medkit,'doing_','medkit',10,{active:3,end:3})
+        new BaseItemLogic(ItemCode.medkit,'doing_','medkit',10,{active:3,end:3}),
+        new BaseItemLogic(ItemCode.hammer,'hammer_','hammer',15,{active:1.5,end:2}),
+         new BaseItemLogic(ItemCode.axe,'axe_','axe',12,{active:0.6,end:1})
     ];
     public static getItemLogic(code:number): BaseItemLogic
     {

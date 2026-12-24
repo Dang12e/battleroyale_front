@@ -1,6 +1,7 @@
 // shared/input.ts
 import { schema, SchemaType, t } from "@colyseus/schema";
 
+
 export const ActionFlag = {
   NONE: 0,
   WALK: 1 << 0,     // 1 (giữ phím)

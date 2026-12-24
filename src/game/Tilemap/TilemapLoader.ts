@@ -36,7 +36,7 @@ export class TileMapLoader {
       const layer = this.map.createLayer(layerData.name, tileset, 0, 0);
       if (!layer) return;
 
-      layer.setDepth(index);console.log(`tilelayer depth: ${index}`);
+      layer.setDepth(index - this.map.layers.length);
       this.parent?.add(layer);
       this.layers[layerData.name] = layer;
       
