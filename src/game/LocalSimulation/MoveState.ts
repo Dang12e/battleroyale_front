@@ -5,6 +5,7 @@ import { State, StateMachine } from "./StateMachine";
 import { DashState } from "./DashState";
 import { Run } from "./Run";
 import { UseItemState } from "./UseItemState";
+import { CollisionLogic } from "../CollisionLogic/CollisionLogic";
 
 export class MoveState extends State {
     public constructor() {
@@ -33,8 +34,9 @@ export class MoveState extends State {
             return;
         }
         const direction=this.normalize(x,y);
-        playerstate.x+=direction.x*dt*DefaultPlayerStats.stats[StatsEnum.speed];
-        playerstate.y+=direction.y*dt*DefaultPlayerStats.stats[StatsEnum.speed];
+        
+        const speed=DefaultPlayerStats.stats[StatsEnum.speed]+(playerstate.modifiers?.[StatsEnum.speed] ?? 0);
+        CollisionLogic.movePlayerWithCollisionLogic(playerstate,speed,direction.x,direction.y,dt,stateMachine.getContext().gridData);
         playerstate.stamina=Math.min(
             StaminaSettings.max,
             playerstate.stamina+StaminaSettings.walkRecoveryPerSecond*dt

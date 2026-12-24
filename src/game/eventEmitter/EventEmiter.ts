@@ -14,6 +14,7 @@ type dataEvents={
   "items:remove":(item:ItemState)=>void;
   "hp:change":(value:number,maxValue:number)=>void;
   "stamina:change":(value:number,maxValue:number)=>void;
+  "dir:change":(dir:boolean)=>void;
 }
 
 

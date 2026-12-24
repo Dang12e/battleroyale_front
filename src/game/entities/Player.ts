@@ -14,6 +14,7 @@ export class Player extends GameObjects.Container {
   public sprite: GameObjects.Sprite;
   public gridPos: GridPos={x:0,y:0};
   public gridPositionInitialized = false;
+  private currentAnim:string;
 
   
   
@@ -36,7 +37,10 @@ export class Player extends GameObjects.Container {
   }
   public playAnim(animKey: string, duration = 0, repeat = -1) {
    const anim=this.texturePrefix+animKey;
+   if(this.currentAnim!=anim){
    this.sprite.play(anim,true)
+   this.currentAnim=anim;
+   }
 
 }
 

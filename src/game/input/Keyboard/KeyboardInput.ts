@@ -23,7 +23,7 @@ export class KeyboardInput extends InputModule
             keyW:input.keyboard?.addKey(Input.Keyboard.KeyCodes.W)
         }
         this.actionKeys={
-            keySpace:input.keyboard?.addKey(Input.Keyboard.KeyCodes.SPACE),
+            keyK:input.keyboard?.addKey(Input.Keyboard.KeyCodes.K),
             keyShift:input.keyboard?.addKey(Input.Keyboard.KeyCodes.SHIFT)
         }
         this.hotbarKeys={
@@ -50,7 +50,7 @@ export class KeyboardInput extends InputModule
 
         if(mx!==0 || my!==0) lastestInput.actions=addAction(lastestInput.actions,ActionFlag.WALK);
         if(this.actionKeys.keyShift?.isDown) lastestInput.actions=addAction(lastestInput.actions,ActionFlag.RUN);
-        if(this.actionKeys.keySpace&&Input.Keyboard.JustDown(this.actionKeys.keySpace)) {
+        if(this.actionKeys.keyK&&Input.Keyboard.JustDown(this.actionKeys.keyK)) {
             lastestInput.actions=addAction(lastestInput.actions,ActionFlag.ROLL);
         }
 
@@ -109,7 +109,7 @@ interface KeyboardKeys{
 }
 
 interface ActionKeys{
-    keySpace:Input.Keyboard.Key|undefined
+    keyK:Input.Keyboard.Key|undefined
     keyShift:Input.Keyboard.Key|undefined
 }
 interface HotbarKey{

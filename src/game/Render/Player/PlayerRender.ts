@@ -71,6 +71,7 @@ export class PlayerRenderer{
             player.sprite.flipX=flip;
             player.x=x;
             player.y=y;
+            player.setDepth(y);
             player.gridPos=this.gridData.getGridPos(x,y);
     }
 }

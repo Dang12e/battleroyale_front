@@ -2,7 +2,6 @@ import { Room } from "@colyseus/sdk";
 import { MyRoomState } from "../../../schemas/MyRoomState";
 import { ItemState } from "../../../schemas/ItemState";
 import { HotbarData } from "../../gamedata/HotbarData";
-import { DataEventEmitter } from "../../eventEmitter/EventEmiter";
 import { ExplosionVfxPool } from "../../Render/vfx/VFXRenderer";
 
 export class MessageHandler{
@@ -31,7 +30,7 @@ export class MessageHandler{
                 console.warn('[MessageHandler] Wave VFX was skipped; check its visible radius and animation.',p);
                 return;
             }
-            console.log('explosion spawned',sprite.x,sprite.y);
+            
 
         })
 

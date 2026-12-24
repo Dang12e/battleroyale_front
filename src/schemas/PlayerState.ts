@@ -12,7 +12,7 @@ export const StaminaSettings = {
   max: 100,
   idleRecoveryPerSecond: 40,
   walkRecoveryPerSecond: 40,
-  rollCost: 40,
+  rollCost: 20,
   runDrainPerSecond: 15,
 } as const;
 
@@ -23,7 +23,7 @@ export const PlayerState = schema({
  
   dir:t.boolean().default(false),
   state:t.int8().default(StateCode.idle),
-  itemcode:t.int8().default(-1),
+  itemcode:t.int8(),
   stateTimer:t.number().default(0),
   x:t.number().default(0),
   y:t.number().default(0),
@@ -36,7 +36,7 @@ export const PlayerState = schema({
 export type PlayerState = SchemaType<typeof PlayerState>;
 //CHỈ SỐ MẶC ĐỊNH
 export class DefaultPlayerStats{
-  public static stats=new Array<number>(0,15,3,100);
+  public static stats=new Array<number>(0,20,3,100);
     
 }
 
@@ -48,7 +48,7 @@ export enum StatsEnum{
   }
 export const speedModifier={
    run:1.7,
-   dash:4
+   dash:2.5
 }
 export const timming={
   dash:0.6

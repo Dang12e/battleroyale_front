@@ -33,6 +33,7 @@ export class ChestSpritePool {
     }
 
     chest.setPosition(x, y);
+    chest.setDepth(y);
     chest.setTexture(this.textureKey, frame ?? this.frame);
     chest.setActive(true);
     chest.setVisible(true);
@@ -53,7 +54,7 @@ export class ChestSpritePool {
 
   private createSprite(): Phaser.GameObjects.Sprite {
     const sprite = this.scene.add.sprite(0, 0, this.textureKey, this.frame);
-    sprite.setDepth(16);
+    sprite.setDepth(0);
     this.parent?.add(sprite);
     sprite.setActive(false);
     sprite.setVisible(false);

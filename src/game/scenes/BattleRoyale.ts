@@ -1,7 +1,6 @@
 import { Predict, Room } from "@colyseus/sdk";
-import { Scene } from "phaser";
+import { Events, Scene } from "phaser";
 import { ClientPrediction } from "../ClientPrediction/ClientPrediction";
-import { ColyseusClient } from "../colyseusCallback/ColyseusClient";
 import { AnimRegistry } from "../Animation/AnimRegistery";
 import { PlayerMap } from "../gamedata/PlayerMap";
 import { InputHandler } from "../input/InputHandler";
@@ -27,12 +26,19 @@ import { UseItemState } from "../LocalSimulation/UseItemState";
 import { DeathState } from "../LocalSimulation/DeathState";
 import { MessageHandler } from "../colyseusCallback/message-handlers/MessageHandler";
 import { GameLayers } from "../cameras-and-containers/GameLayers";
-import { SpriteFlipper } from "../Animation/SpriteFlipper";
 import { TileMapLoader } from "../Tilemap/TilemapLoader";
+import { HoverTargetUI } from "../ui/HoverTargetUI";
+import { CollisionGrid, TiledMapJson } from "../mapCollisionLoader/CollisionGrid";
+import { SafeZoneView } from "../entities/SafeZoneView";
+import { SafeZoneBinder } from "../colyseusCallback/schema-callbacks/SafeZoneBind";
+import { GameStateCode } from "../../schemas/MyRoomState";
+import { LoadingOverlay } from "../ui/LoadingOverlay";
+import type { GameSceneData } from "./LobbyScene";
+import { DataEventEmitter } from "../eventEmitter/EventEmiter";
+
 
 export class BattleRoyale extends Scene {
   private clientPredict!:ClientPrediction;
-  private colyseusClient!:ColyseusClient;
   private animRegister!:AnimRegistry;
   private playerMap:PlayerMap=new PlayerMap();
   private predict!:Predict;
@@ -52,25 +58,22 @@ export class BattleRoyale extends Scene {
   private gamelayers:GameLayers;
 
   private tilemapLoader!:TileMapLoader;
+  private hoverTargetUI?:HoverTargetUI;
+  private safezoneView!:SafeZoneView;
+  private loadingOverlay!: LoadingOverlay;
+  private roomStateChangeHandler?: (state: MyRoomState) => void;
+  
   constructor() {
     super("BattleRoyale");
   }
 
-  preload() {
-        this.load.tilemapTiledJSON('map','assets/Map/BYmap50x50x16.json');
-        this.load.image('terrain-img','assets/Map/mapTileSets.png');
-        this.load.atlas('goblin','assets/goblin/goblin.png','assets/goblin/goblin.json');
-        this.load.image('chest','assets/pixel/chest.png');
-        this.load.image('slot',"assets/itemicon/itemdisc_01.png");
-        this.load.image('none',"assets/itemicon/slot00.png");
-        this.load.image('sword','assets/itemicon/sword.png')
-        this.load.image('medkit','assets/itemicon/medkit.png')
-        this.load.image('armor','assets/itemicon/armor.png')
-        this.load.spritesheet('vfx-explosion','assets/vfx/impact_fireclouds_med_sheet.png',{frameWidth:100,frameHeight:100});
-
-  }
-
-  create() {
+  create(data: GameSceneData) {
+    DataEventEmitter.reset();
+    if (!data?.room) {
+      throw new Error("[BattleRoyale] A joined room must be passed from LobbyScene.");
+    }
+    const room = data.room;
+    this.room = room;
     const animConfig: Phaser.Types.Animations.Animation = {
       key: 'explosion',
       frames: this.anims.generateFrameNumbers('vfx-explosion', { start: 0, end: 7 }),
@@ -82,6 +85,11 @@ export class BattleRoyale extends Scene {
 
 
     this.gamelayers=new GameLayers(this,'UI',{zoom:3});
+    this.loadingOverlay = new LoadingOverlay(this, this.gamelayers.getUiRoot());
+    this.loadingOverlay.show("Preparing match...", "Binding room state...");
+    this.roomStateChangeHandler = (state) => this.handleGameState(state.gamestate);
+    room.onStateChange(this.roomStateChangeHandler);
+    this.handleGameState(room.state.gamestate);
     this.tilemapLoader=new TileMapLoader(this,this.gamelayers.getWorldRoot());
     this.tilemapLoader.init('map','terrain-img','sunny_side');
     
@@ -105,8 +113,17 @@ export class BattleRoyale extends Scene {
       y:16
     });
     this.statsUI.init();
+    const tilemapCacheEntry = this.cache.tilemap.get("map") as { data?: TiledMapJson } | undefined;
+    const mapJson = tilemapCacheEntry?.data;
+    if (!mapJson) {
+      throw new Error('[BattleRoyale] Tilemap data "map" is missing from the tilemap cache.');
+    }
+    const collisionGrid = new CollisionGrid(mapJson, "collision");
     this.map=new GridData({
-      width:50,height:50,cellSize:16
+      width:mapJson.width,
+      height:mapJson.height,
+      cellSize:mapJson.tilewidth,
+      collision:collisionGrid.grid
     })
     this.itemrenderer=new ItemRenderer(this.map,new ChestSpritePool(
       this,
@@ -117,15 +134,17 @@ export class BattleRoyale extends Scene {
     ));
     this.animRegister=new AnimRegistry(this.game);
     this.animRegister.load();
-    this.colyseusClient=new ColyseusClient();
-    this.colyseusClient.init().then((room) => {
+    this.safezoneView=new SafeZoneView(this,this.map.width*this.map.cellSize,this.map.height*this.map.cellSize,this.gamelayers.getWorldRoot(),
+    this.gamelayers.getUiRoot(),1000
+      
+    );
+    SafeZoneBinder.bind(room,this.safezoneView);
     this.dragController=new DragController(this,room,this.gamelayers.getUiRoot());
     this.dragController.init();
     
     this.clientPredict=new ClientPrediction(room,(state,cmd,dt)=>{
       this.stateMachine.update(state,cmd,dt);
     })
-    this.room=room;
     
     ItemStateCallback.init(this.map,room);
     PlayerCallBacks.init(
@@ -136,6 +155,13 @@ export class BattleRoyale extends Scene {
       this.gamelayers,
       (localPlayer,playerState)=>{
         
+        this.hoverTargetUI=new HoverTargetUI({
+          scene:this,
+          gridData:this.map,
+          localPlayer,
+          direction:playerState.dir,
+          parent:this.gamelayers.getWorldRoot()
+        });
         
         const idleState=new IdleState();
         this.stateMachine=new StateMachine(
@@ -145,7 +171,8 @@ export class BattleRoyale extends Scene {
             input:this.clientPredict.getRoomInput().data,
             state:playerState,
             player:localPlayer,
-            hotbar:this.hotBarData
+            hotbar:this.hotBarData,
+            gridData:this.map
           },
           [idleState,new MoveState(),new Run(),new DashState(),new UseItemState(),new DeathState()]
         );
@@ -177,20 +204,38 @@ export class BattleRoyale extends Scene {
     this.playerRenderer=new PlayerRenderer(room,this.predict,this.clientPredict,this.playerMap,this.map);
     this.InputHandler=new InputHandler(this,room,this.clientPredict.getRoomInput(),this.predict);
     this.InputHandler.init();
-    
-  }).catch((err) => {
-    console.error("Không thể vào phòng:", err);
-  })
+
+    this.events.once("shutdown", this.cleanupRoomStateListener, this);
+    room.send("ready");
+    if (room.state.gamestate === GameStateCode.WAITING_CLIENT) {
+      this.loadingOverlay.show("Waiting for players...", "All clients are preparing the match.");
+    }
   }
 
+  private handleGameState(gameState: number): void {
+    if (gameState === GameStateCode.DATA_LOADING) {
+      this.loadingOverlay.show("Building world...", "Creating characters and items.");
+    } else if (gameState === GameStateCode.COUNT_DOWN) {
+      this.loadingOverlay.hide();
+    }
+    
+  }
+
+  private cleanupRoomStateListener(): void {
+    if (this.roomStateChangeHandler) {
+      this.room.onStateChange.remove(this.roomStateChangeHandler);
+      this.roomStateChangeHandler = undefined;
+    }
+  }
   
   update(_time: number, delta: number): void {
     
-    this.InputHandler?.update(_time,delta);
-    this.playerRenderer?.update();
+    this.InputHandler.update(_time,delta);
+    this.playerRenderer.update();
+    this.hoverTargetUI?.update();
     this.droplistUI?.update(_time,delta);
-    
     this.vfxRenderer?.update(_time);
+    this.safezoneView.update(_time);
 
   }
 
