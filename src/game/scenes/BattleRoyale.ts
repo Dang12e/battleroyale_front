@@ -46,23 +46,21 @@ export class BattleRoyale extends Scene {
   }
 
   preload() {
-    this.load.spritesheet('ally',"assets/pixel/pchar-ally.png",{frameWidth:20,frameHeight:22});
-    this.load.image("player", "assets/PNG/Players/Tiles/tile_0000.png");
-    this.load.image("chest", "assets/PNG/Tiles/Tiles/tile_0216.png");
-    this.load.spritesheet(
-      "maptiles",
-      "public/assets/PNG/Tiles/Tilemap/tilemap_packed.png",
-      { frameWidth: 16, frameHeight: 16 }
-    );
-    this.load.image("AK67", "/assets/PNG/Weapons/Tiles/tile_0005.png");
-    this.load.image("Kelvet", "/assets/PNG/Armor/kevlar_24x24.png");
-    this.load.image("Medkit","/assets/PNG/MedKit/medkit_24x24.png");
-    
+    // Bộ art băng tuyết (assets/winter). Tên texture của item phải trùng itemTypeId từ backend.
+    this.load.spritesheet('ally', "assets/winter/ally.png", { frameWidth: 20, frameHeight: 22 });
+    this.load.spritesheet('foe', "assets/winter/foe.png", { frameWidth: 20, frameHeight: 22 });
+    this.load.image("chest", "assets/winter/chest.png");
+    this.load.spritesheet("maptiles", "assets/winter/terrain.png", { frameWidth: 16, frameHeight: 16 });
+    this.load.image("AK67", "assets/winter/AK67.png");
+    this.load.image("Kelvet", "assets/winter/Kelvet.png");
+    this.load.image("Medkit", "assets/winter/Medkit.png");
+
   }
 
   create() {
     AnimHelper.create(this,'ally_idle','ally',0,1,6,-1);
     AnimHelper.create(this,'ally_ưalk','ally',2,3,6,1);
+    AnimHelper.create(this,'foe_idle','foe',0,1,6,-1);
     this.initMap();
     this.initPlayer();
     this.initCameraAndContainers();
@@ -171,14 +169,20 @@ export class BattleRoyale extends Scene {
       cellSize: 24,
     });
     const tilemaphelper = new TilemapHelper(this);
-    const data = await tilemaphelper.loadJsonGrid(
-      "public/assets/json/ground.json"
-    );
+    const data = await tilemaphelper.loadJsonGrid("assets/json/ground_winter.json");
     const layer = tilemaphelper.createTileLayer(data, "maptiles", 16, 0, 1.5);
     if (layer) {
       this.mapContainer.add(layer);
-      this.refreshCameraIgnores();
     }
+    // Bụi tuyết / tinh thể: [col, row, frame] rải trên nền tuyết
+    const props = await tilemaphelper.loadJsonGrid("assets/json/props_winter.json");
+    const cs = this.gridData.cellSize;
+    props.forEach(([gx, gy, frame]) =>
+      this.mapContainer.add(
+        this.add.image(gx * cs + cs / 2, gy * cs + cs / 2, "maptiles", frame).setScale(1.5).setDepth(1)
+      )
+    );
+    this.refreshCameraIgnores();
   }
 
   initPlayer() {
@@ -188,7 +192,7 @@ export class BattleRoyale extends Scene {
       0 * cellSize + cellSize / 2,
       0 * cellSize + cellSize / 2,
       100,
-      "player"
+      "ally"
     );
   }
 
@@ -311,7 +315,8 @@ export class BattleRoyale extends Scene {
           player.x * cellSize + cellSize / 2,
           player.y * cellSize + cellSize / 2,
           DefaultPlayerStats.stats[3],
-          "player"
+          "foe",
+          "foe_idle"
         );
         this.playerContainer.add(newplayer);
         this.refreshCameraIgnores();
