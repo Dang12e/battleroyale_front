@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preview — EliminationEffect (Đỏ dịu · Khung gọn · 5s)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #141418;
+      --foreground: #f4f4f5;
+      --card-border: #2e323d;
+      --border: #323540;
+      --muted-foreground: #a1a1aa;
+      --secondary: #2a2c35;
+      --secondary-foreground: #e4e4e7;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 m-0 min-h-screen">
+  <div class="max-w-[780px] mx-auto py-1.5 space-y-2 min-w-0">
+    <!-- 1 hàng điều khiển gọn -->
+    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)] text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnSelf" type="button" class="px-2.5 py-1 rounded bg-[#a83844] hover:bg-[#bd4350] text-white font-semibold cursor-pointer">
+          Bạn bị loại (Chính · 5s)
+        </button>
+        <button id="btnOther" type="button" class="px-2.5 py-1 rounded bg-[#591820]/85 hover:bg-[#73222c] text-[#f2c6cb] font-semibold cursor-pointer">
+          Player khác bị loại (Mờ nhẹ · 5s)
+        </button>
+        <button id="btnHide" type="button" class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">
+          Ẩn
+        </button>
+      </div>
+      <span id="timerLabel" class="font-mono tabular-nums text-[var(--muted-foreground)]">Trạng thái: Đang ẩn</span>
+    </div>
+
+    <!-- Khung mô phỏng màn hình BattleRoyale -->
+    <div class="relative w-full max-w-[760px] mx-auto overflow-hidden border border-[var(--border)] rounded bg-[#1b2e1e]">
+      <canvas id="previewCanvas" width="760" height="360" class="block w-full h-auto"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("previewCanvas");
+    const ctx = canvas.getContext("2d");
+    const timerLabel = document.getElementById("timerLabel");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const DURATION_MS = 5000;
+    const FADE_IN_MS = 200;
+    const FADE_OUT_MS = 350;
+
+    // 2 preset khớp y hệt EliminationEffect.ts
+    const LOCAL_PRESET = {
+      label: "CHÍNH",
+      bannerY: 66,
+      bannerH: 56,
+      minW: 280,
+      bannerAlpha: 0.96,
+      titleFont: "bold 17px monospace",
+      titleColor: "#fdf2f3",
+      titleStroke: 3,
+      titleY: -10,
+      subFont: "12px monospace",
+      subColor: "#efc2c7",
+      subY: 12,
+      bgAlpha: 0.88,
+      strokeColor: "rgba(201, 85, 96, 0.9)",
+      strokeW: 1.5,
+      accentColor: "rgba(168, 56, 68, 0.95)",
+      accentW: 4,
+      barColor: "rgba(201, 85, 96, 0.95)",
+      barH: 3,
+      pulseFrom: 0.88,
+      pulseTo: 0.48,
+      pulseMs: 460,
+      showCorners: true,
+      bands: [
+        { t: 40, a: 0.11, c: "89, 24, 32" },
+        { t: 22, a: 0.19, c: "140, 39, 50" },
+        { t: 10, a: 0.32, c: "181, 57, 69" },
+        { t: 4,  a: 0.78, c: "201, 85, 96" },
+      ],
+    };
+
+    const OTHER_PRESET = {
+      label: "PHỤ (MỜ NHẸ)",
+      bannerY: 46,
+      bannerH: 44,
+      minW: 220,
+      bannerAlpha: 0.72,
+      titleFont: "bold 14px monospace",
+      titleColor: "#f5d7da",
+      titleStroke: 2,
+      titleY: -8,
+      subFont: "11px monospace",
+      subColor: "#dca8ae",
+      subY: 9,
+      bgAlpha: 0.64,
+      strokeColor: "rgba(201, 107, 116, 0.48)",
+      strokeW: 1.5,
+      accentColor: "rgba(168, 70, 80, 0.55)",
+      accentW: 3,
+      barColor: "rgba(201, 107, 116, 0.6)",
+      barH: 3,
+      pulseFrom: 0.48,
+      pulseTo: 0.24,
+      pulseMs: 680,
+      showCorners: false,
+      bands: [
+        { t: 14, a: 0.07, c: "158, 50, 61" },
+        { t: 2,  a: 0.35, c: "201, 85, 96" },
+      ],
+    };
+
+    const bgCanvas = document.createElement("canvas");
+    bgCanvas.width = W;
+    bgCanvas.height = H;
+    const bctx = bgCanvas.getContext("2d");
+
+    function buildMockBattleground() {
+      const greens = ["#467837", "#4c823b", "#417034", "#518a40"];
+      for (let y = 0; y < H; y += 24) {
+        for (let x = 0; x < W; x += 24) {
+          bctx.fillStyle = greens[((x * 7 + y * 13) >> 4) & 3];
+          bctx.fillRect(x, y, 24, 24);
+        }
+      }
+      bctx.fillStyle = "#b08a57";
+      bctx.fillRect(W / 2 - 36, 0, 72, H);
+      bctx.fillRect(0, H / 2 - 28, W, 56);
+
+      const trees = [[90, 90], [640, 80], [130, 260], [620, 250], [260, 70], [500, 280]];
+      for (const [tx, ty] of trees) {
+        bctx.fillStyle = "rgba(0,0,0,0.28)";
+        bctx.fillRect(tx - 16, ty + 14, 32, 8);
+        bctx.fillStyle = "#5c3b1e";
+        bctx.fillRect(tx - 6, ty + 4, 12, 14);
+        bctx.fillStyle = "#22542b";
+        bctx.fillRect(tx - 18, ty - 16, 36, 22);
+        bctx.fillStyle = "#31733b";
+        bctx.fillRect(tx - 14, ty - 22, 28, 16);
+      }
+
+      const px = W / 2;
+      const py = H / 2 + 12;
+      bctx.fillStyle = "rgba(0,0,0,0.35)";
+      bctx.fillRect(px - 10, py + 12, 20, 6);
+      bctx.fillStyle = "#182419";
+      bctx.fillRect(px - 10, py - 14, 20, 26);
+      bctx.fillStyle = "#4fa84b";
+      bctx.fillRect(px - 8, py - 12, 16, 10);
+      bctx.fillStyle = "#8a5a36";
+      bctx.fillRect(px - 8, py - 2, 16, 12);
+      bctx.fillStyle = "#ffffff";
+      bctx.fillRect(px - 4, py - 9, 3, 3);
+      bctx.fillRect(px + 2, py - 9, 3, 3);
+
+      // HUD trên-trái
+      bctx.fillStyle = "rgba(26, 29, 36, 0.9)";
+      bctx.fillRect(16, 16, 160, 14);
+      bctx.fillStyle = "#22c55e";
+      bctx.fillRect(18, 18, 124, 10);
+      bctx.fillStyle = "rgba(26, 29, 36, 0.9)";
+      bctx.fillRect(16, 34, 160, 9);
+      bctx.fillStyle = "#38bdf8";
+      bctx.fillRect(18, 36, 140, 5);
+
+      // Hotbar dưới-giữa
+      const slotW = 36;
+      const gap = 6;
+      const totalW = slotW * 5 + gap * 4;
+      const sx = (W - totalW) / 2;
+      for (let i = 0; i < 5; i++) {
+        bctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        bctx.fillRect(sx + i * (slotW + gap), H - 48, slotW, slotW);
+        bctx.strokeStyle = i === 0 ? "#facc15" : "#475569";
+        bctx.lineWidth = 2;
+        bctx.strokeRect(sx + i * (slotW + gap), H - 48, slotW, slotW);
+      }
+    }
+
+    buildMockBattleground();
+
+    const fx = {
+      active: false,
+      elapsed: 0,
+      preset: LOCAL_PRESET,
+      headline: "",
+      subline: "",
+      bannerWidth: 280,
+    };
+
+    const samplePlayers = ["CT09_Minh", "AT18_Linh", "DT07_Khang", "KMA_Goblin04"];
+    let nameIdx = 0;
+
+    function triggerEffect(isLocal) {
+      const preset = isLocal ? LOCAL_PRESET : OTHER_PRESET;
+      const killer = samplePlayers[nameIdx++ % samplePlayers.length];
+      const victim = samplePlayers[nameIdx % samplePlayers.length];
+      const alive = isLocal ? 2 : 3;
+
+      fx.active = true;
+      fx.elapsed = 0;
+      fx.preset = preset;
+      fx.headline = isLocal
+        ? `Bạn đã bị loại bởi "${killer}"`
+        : `${victim} đã bị loại`;
+      fx.subline = `Còn ${alive} player trên bản đồ`;
+
+      ctx.font = preset.titleFont;
+      const titleW = ctx.measureText(fx.headline).width;
+      ctx.font = preset.subFont;
+      const subW = ctx.measureText(fx.subline).width;
+      const padX = isLocal ? 44 : 36;
+      fx.bannerWidth = Math.min(W - 48, Math.max(preset.minW, Math.ceil(Math.max(titleW, subW) + padX)));
+    }
+
+    function hideEffect() {
+      fx.active = false;
+      fx.elapsed = 0;
+      timerLabel.textContent = "Trạng thái: Đang ẩn";
+    }
+
+    function drawRedBorder(preset, alphaScale) {
+      for (const b of preset.bands) {
+        ctx.fillStyle = `rgba(${b.c}, ${(b.a * alphaScale).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, b.t);
+        ctx.fillRect(0, H - b.t, W, b.t);
+        ctx.fillRect(0, b.t, b.t, Math.max(0, H - b.t * 2));
+        ctx.fillRect(W - b.t, b.t, b.t, Math.max(0, H - b.t * 2));
+      }
+
+      if (!preset.showCorners) return;
+
+      const len = 20;
+      const th = 2;
+      const ins = 11;
+      ctx.fillStyle = `rgba(240, 180, 186, ${(0.82 * alphaScale).toFixed(3)})`;
+      ctx.fillRect(ins, ins, len, th);
+      ctx.fillRect(ins, ins, th, len);
+      ctx.fillRect(W - ins - len, ins, len, th);
+      ctx.fillRect(W - ins - th, ins, th, len);
+      ctx.fillRect(ins, H - ins - th, len, th);
+      ctx.fillRect(ins, H - ins - len, th, len);
+      ctx.fillRect(W - ins - len, H - ins - th, len, th);
+      ctx.fillRect(W - ins - th, H - ins - len, th, len);
+    }
+
+    function drawBanner(preset, containerAlpha, popProgress, remainRatio) {
+      const bw = fx.bannerWidth;
+      const bh = preset.bannerH;
+      const cx = W / 2;
+      const drop = preset.showCorners ? 10 : 6;
+      const y = preset.bannerY - drop * (1 - popProgress);
+      const startScale = preset.showCorners ? 0.95 : 0.98;
+      const scale = startScale + (1 - startScale) * popProgress;
+
+      ctx.save();
+      ctx.globalAlpha = containerAlpha * preset.bannerAlpha;
+      ctx.translate(cx, y);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = `rgba(28, 13, 16, ${preset.bgAlpha})`;
+      ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+
+      ctx.strokeStyle = preset.strokeColor;
+      ctx.lineWidth = preset.strokeW;
+      ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
+
+      ctx.fillStyle = preset.accentColor;
+      ctx.fillRect(-bw / 2, -bh / 2, preset.accentW, bh);
+      ctx.fillRect(bw / 2 - preset.accentW, -bh / 2, preset.accentW, bh);
+
+      const trackW = bw - 12;
+      ctx.fillStyle = `rgba(58, 20, 26, ${preset.bgAlpha})`;
+      ctx.fillRect(-trackW / 2, bh / 2 - 5, trackW, preset.barH);
+      const fillW = Math.max(0, trackW * remainRatio);
+      ctx.fillStyle = preset.barColor;
+      ctx.fillRect(-fillW / 2, bh / 2 - 5, fillW, preset.barH);
+
+      ctx.font = preset.titleFont;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = preset.titleStroke;
+      ctx.strokeStyle = "#2d0b10";
+      ctx.strokeText(fx.headline, 0, preset.titleY);
+      ctx.fillStyle = preset.titleColor;
+      ctx.fillText(fx.headline, 0, preset.titleY);
+
+      ctx.font = preset.subFont;
+      ctx.fillStyle = preset.subColor;
+      ctx.fillText(fx.subline, 0, preset.subY);
+
+      ctx.restore();
+    }
+
+    let lastTs = performance.now();
+    function tick(ts) {
+      const dtMs = Math.min(50, ts - lastTs);
+      lastTs = ts;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(bgCanvas, 0, 0);
+
+      if (fx.active) {
+        fx.elapsed += dtMs;
+        if (fx.elapsed >= DURATION_MS) {
+          hideEffect();
+        } else {
+          const preset = fx.preset;
+          const remainMs = Math.max(0, DURATION_MS - fx.elapsed);
+          timerLabel.textContent = `${preset.label}: ${(remainMs / 1000).toFixed(1)}s / 5.0s`;
+
+          let alpha = 1;
+          if (fx.elapsed < FADE_IN_MS) {
+            alpha = fx.elapsed / FADE_IN_MS;
+          } else if (fx.elapsed > DURATION_MS - FADE_OUT_MS) {
+            alpha = Math.max(0, (DURATION_MS - fx.elapsed) / FADE_OUT_MS);
+          }
+
+          const popProgress = Math.min(1, fx.elapsed / FADE_IN_MS);
+          const mid = (preset.pulseFrom + preset.pulseTo) / 2;
+          const amp = (preset.pulseFrom - preset.pulseTo) / 2;
+          const pulse = mid + amp * Math.cos((fx.elapsed / preset.pulseMs) * Math.PI);
+
+          drawRedBorder(preset, alpha * pulse);
+          drawBanner(preset, alpha, popProgress, remainMs / DURATION_MS);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    document.getElementById("btnSelf").addEventListener("click", () => triggerEffect(true));
+    document.getElementById("btnOther").addEventListener("click", () => triggerEffect(false));
+    document.getElementById("btnHide").addEventListener("click", hideEffect);
+
+    triggerEffect(true);
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
