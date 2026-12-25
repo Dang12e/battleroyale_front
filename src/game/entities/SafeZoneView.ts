@@ -1,5 +1,7 @@
 import Phaser, { GameObjects } from "phaser";
-import { SafeZoneState } from "../../schemas/SafeZone";
+import { Callbacks, Room } from "@colyseus/sdk";
+import { MyRoomState } from "../../schemas/MyRoomState";
+import { SafeZone, SafeZoneState } from "../../schemas/SafeZone";
 
 
 export class SafeZoneView {
@@ -25,6 +27,7 @@ export class SafeZoneView {
   private dirty = true;
 
   constructor(
+    private readonly room: Room<MyRoomState>,
     private readonly scene: Phaser.Scene,
     private readonly worldWidth: number,
     private readonly worldHeight: number,
@@ -55,6 +58,60 @@ export class SafeZoneView {
       .setDepth(depth + 2);
       world.add([this.ringGraphics,this.overlayRT]);
       ui.add(this.timerText);
+      this.bindRoomState();
+  }
+
+  private bindRoomState(): void {
+    const callbacks = Callbacks.get(this.room);
+    let boundZone: SafeZone | null = null;
+
+    const attachZoneListeners = (zone: SafeZone) => {
+      if (!zone || boundZone === zone) return;
+      boundZone = zone;
+
+      this.initFromSnapshot(zone.x, zone.y, zone.Radius);
+      this.changeNextZone(zone.nextX, zone.nextY, zone.targetRadius);
+      this.changeTimer(zone.timer);
+
+      callbacks.listen(zone, "x", (value: number) => {
+        this.changePos(value, zone.y);
+      });
+      callbacks.listen(zone, "y", (value: number) => {
+        this.changePos(zone.x, value);
+      });
+      callbacks.listen(zone, "Radius", (value: number) => {
+        this.changeRadius(value);
+      });
+      callbacks.listen(zone, "nextX", (value: number) => {
+        this.changeNextZone(value, zone.nextY, zone.targetRadius);
+      });
+      callbacks.listen(zone, "nextY", (value: number) => {
+        this.changeNextZone(zone.nextX, value, zone.targetRadius);
+      });
+      callbacks.listen(zone, "targetRadius", (value: number) => {
+        this.changeNextZone(zone.nextX, zone.nextY, value);
+      });
+      callbacks.listen(zone, "timer", (value: number) => {
+        this.changeTimer(value);
+      });
+      callbacks.onChange(zone, () => {
+        const nextState =
+          zone.Radius > zone.targetRadius + 0.5
+            ? SafeZoneState.SHRINKING
+            : SafeZoneState.WAITING;
+        this.changeState(nextState);
+      });
+    };
+
+    if (this.room.state?.safeZone) {
+      attachZoneListeners(this.room.state.safeZone);
+    }
+
+    if (this.room.state) {
+      callbacks.listen(this.room.state, "safeZone", (zone: SafeZone) => {
+        attachZoneListeners(zone);
+      });
+    }
   }
 
   public initFromSnapshot(x: number, y: number, radius: number): void {

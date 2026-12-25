@@ -4,9 +4,10 @@ import { PlayerState } from "../../schemas/PlayerState";
 import { InputHandle, Predict, Room } from "@colyseus/sdk";
 import { KeyboardInput } from "./Keyboard/KeyboardInput";
 import { InputModule } from "./InputModle";
+import { GameStateCode, MyRoomState } from "../../schemas/MyRoomState";
 
 export class InputHandler{
-
+    private active:boolean=false;
     private lastestInput: PlayerInputType = new PlayerInput({
         moveX: 0,
         moveY: 0,
@@ -20,11 +21,16 @@ export class InputHandler{
         actions: clearAllAction()
     });
     private inputModules: InputModule[]=[];
-    constructor(private scene:Scene,private room:Room,private roomInput:InputHandle<PlayerInputType>,private predict:Predict){ }
+    constructor(private scene:Scene,private room:Room<MyRoomState>,private roomInput:InputHandle<PlayerInputType>,private predict:Predict){ }
     public init()
     {
        this.inputModules.push(new KeyboardInput(this.scene,this.lastestInput,this.room));
-       
+       this.room.onStateChange((state)=>{
+        if(state.gamestate==GameStateCode.PLAYING)
+        {
+            this.active=true;
+        }
+       })
     }
     private getInputSnapShot()
     {
@@ -40,7 +46,7 @@ export class InputHandler{
     }
     public update(_time:number,delta:number)
     {
-        
+        if(!this.active) return;
         const frame=this.predict.tick(_time);
         for(let i=0;i<frame;i++)
         {

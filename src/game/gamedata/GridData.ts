@@ -1,6 +1,9 @@
+import { Callbacks, Room } from "@colyseus/sdk";
 import { Cell } from "./Cell";
+import { MyRoomState } from "../../schemas/MyRoomState";
 
 export interface GridDataConfig {
+    room: Room<MyRoomState>;
     offsetX?: number;
     offsetY?: number;
     width: number;     // number of columns
@@ -15,6 +18,7 @@ export class GridData {
     public readonly width: number;
     public readonly height: number;
     public readonly cellSize: number;
+    public readonly room: Room<MyRoomState>;
     private readonly cells: Cell[][];
 
     constructor(config: GridDataConfig) {
@@ -30,8 +34,22 @@ export class GridData {
         this.width = Math.floor(config.width);
         this.height = Math.floor(config.height);
         this.cellSize = config.cellSize;
+        this.room = config.room;
 
         this.cells = this.createCells(config.collision);
+        this.subscribeToDroppedItems();
+    }
+
+    private subscribeToDroppedItems(): void {
+        const callbacks = Callbacks.get(this.room);
+        callbacks.onAdd("droppedItems", (item) => {
+            const cell = this.getCell({ x: item.x, y: item.y });
+            cell?.pushItem(item);
+        });
+        callbacks.onRemove("droppedItems", (item) => {
+            const cell = this.getCell({ x: item.x, y: item.y });
+            cell?.removeItem(item);
+        });
     }
 
     private createCells(collision:boolean[][]|undefined): Cell[][] {

@@ -1,4 +1,7 @@
+import { Callbacks, Room } from "@colyseus/sdk";
 import { Animations, GameObjects, Scene } from "phaser";
+import { MyRoomState } from "../../../schemas/MyRoomState";
+import type { PlayerState } from "../../../schemas/PlayerState";
 
 
 export interface SpawnExplosionOptions {
@@ -22,12 +25,17 @@ export interface ExplosionTileMessage {
   ttlMs?: number;
 }
 
+interface WaveVfxPayload {
+  x: number;
+  y: number;
+}
+
 export class ExplosionVfxPool {
   private readonly keyAnimation: string;
   private readonly keyTexture: string;
   private readonly size: number;
   private readonly scene: Scene;
-  private player: GameObjects.Container | null;
+  private localPlayerState?: PlayerState;
   private readonly cellSize: number;
   private readonly visibleRadius: number;
   private readonly parent?: GameObjects.Layer;
@@ -44,7 +52,7 @@ export class ExplosionVfxPool {
     keyTexture: string,
     size: number,
     scene: Scene,
-    player: GameObjects.Container | null,
+    room: Room<MyRoomState>,
     cellSize: number,
     visibleRadius: number,
     parent?: GameObjects.Layer
@@ -53,7 +61,6 @@ export class ExplosionVfxPool {
     this.keyTexture = keyTexture;
     this.size = Math.max(1, Math.trunc(size));
     this.scene = scene;
-    this.player = player;
     this.cellSize = cellSize;
     this.visibleRadius = visibleRadius;
     this.parent = parent;
@@ -62,6 +69,28 @@ export class ExplosionVfxPool {
       Number.isFinite(visibleRadius) && visibleRadius > 0
         ? visibleRadius * visibleRadius
         : Number.POSITIVE_INFINITY;
+
+    const callbacks = Callbacks.get(room);
+    callbacks.onAdd("players", (playerState) => {
+      if (playerState.sessionId === room.sessionId) {
+        this.localPlayerState = playerState;
+      }
+    });
+    callbacks.onRemove("players", (playerState) => {
+      if (playerState.sessionId === room.sessionId) {
+        this.localPlayerState = undefined;
+      }
+    });
+    room.onMessage("vfx:wave", (payload) => {
+      const wave = payload satisfies WaveVfxPayload;
+      const sprite = this.spawnGrid(wave.x, wave.y);
+      if (!sprite) {
+        console.warn(
+          "[ExplosionVfxPool] Wave VFX was skipped; check its visible radius and animation.",
+          wave
+        );
+      }
+    });
 
     for (let i = 0; i < this.size; i++) {
       const sprite = scene.add
@@ -87,16 +116,12 @@ export class ExplosionVfxPool {
     }
   }
 
-  public setPlayer(player: GameObjects.Container | null): void {
-    this.player = player;
-  }
-
   public isInVisibleRadius(worldX: number, worldY: number): boolean {
     if (!Number.isFinite(this.radiusSq)) return true;
-    if (!this.player || !this.player.active) return false;
+    if (!this.localPlayerState) return false;
 
-    const dx = worldX - this.player.x;
-    const dy = worldY - this.player.y;
+    const dx = worldX - this.localPlayerState.x;
+    const dy = worldY - this.localPlayerState.y;
     return dx * dx + dy * dy <= this.radiusSq;
   }
 

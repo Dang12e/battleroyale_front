@@ -1,12 +1,13 @@
+import { Callbacks, Room } from "@colyseus/sdk";
 import { GameObjects, Scene } from "phaser";
 import { HitZoneMeta } from "./HitzoneMeta";
 import { ItemState } from "../../schemas/ItemState";
+import { MyRoomState } from "../../schemas/MyRoomState";
+import type { PlayerState } from "../../schemas/PlayerState";
 import { GridData } from "../gamedata/GridData";
-import { Player } from "../entities/Player";
 import { Cell } from "../gamedata/Cell";
 import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 import { ItemLogicRegistery } from "../items/ItemLogicRegistery";
-import EventEmitter from "eventemitter3";
 
 
 
@@ -20,10 +21,10 @@ export interface DropCardView {
 
 export interface DropListUIOptions {
   scene: Scene;
+  room: Room<MyRoomState>;
   bgKey: string;
   iconEmptyKey: string;
   gridData:GridData; // có hàm getCell(x,y), cell có Array<ItemState>
-  localPlayer:Player; //có gridPos= {x,y}
   parent?: GameObjects.Layer; // Layer cha để gắn DropListUI vào
   x?: number;
   y?: number;
@@ -42,8 +43,8 @@ export class DropListUI extends GameObjects.Container {
   private readonly cardHeight: number;
   private readonly gap: number;
   private readonly gridData:GridData;
-  private readonly localPlayer:Player;
-  private currentCell:Cell;
+  private localPlayerState?:PlayerState;
+  private currentCell?:Cell;
   private isDirty:boolean=false;
 
   public constructor(options: DropListUIOptions) {
@@ -53,8 +54,6 @@ export class DropListUI extends GameObjects.Container {
     this.cardWidth = options.cardWidth ?? 180;
     this.cardHeight = options.cardHeight ?? 52;
     this.gap = options.gap ?? 6;
-    this.localPlayer=options.localPlayer
-    console.log("DropListUI constructor",this.localPlayer);
     if (options.parent) {
       options.parent.add(this);
     } else {
@@ -63,6 +62,17 @@ export class DropListUI extends GameObjects.Container {
 
     this.createPool(options.poolSize ?? 10);
     this.gridData=options.gridData;
+    const callbacks = Callbacks.get(options.room);
+    callbacks.onAdd("players", (playerState) => {
+      if (playerState.sessionId === options.room.sessionId) {
+        this.localPlayerState = playerState;
+      }
+    });
+    callbacks.onRemove("players", (playerState) => {
+      if (playerState.sessionId === options.room.sessionId) {
+        this.localPlayerState = undefined;
+      }
+    });
   }
   public init()
   {
@@ -85,10 +95,9 @@ export class DropListUI extends GameObjects.Container {
       }
     })
   }
-  override update(_time:number,delta:number): void {
-    
-      if(!this.localPlayer) return;
-      const gridPos=this.localPlayer.gridPos;
+  override update(_time:number,_delta:number): void {
+      if(!this.localPlayerState) return;
+      const gridPos=this.gridData.getGridPos(this.localPlayerState.x,this.localPlayerState.y);
       const newCell= this.gridData.getCell(gridPos);
       
       if(newCell!=this.currentCell||this.isDirty)

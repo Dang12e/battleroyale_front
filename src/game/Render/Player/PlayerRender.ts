@@ -1,26 +1,76 @@
-import { Predict, Room } from "@colyseus/sdk";
+import { Callbacks, Predict, Room } from "@colyseus/sdk";
 import { MyRoomState } from "../../../schemas/MyRoomState";
-import { PlayerMap } from "../../gamedata/PlayerMap";
-import { PlayerState } from "../../../schemas/PlayerState";
+import { DefaultPlayerStats, PlayerState, StateCode, StatsEnum } from "../../../schemas/PlayerState";
 import { ItemCode, ItemLogicRegistery } from "../../items/ItemLogicRegistery";
 import { Player } from "../../entities/Player";
 import { GridData } from "../../gamedata/GridData";
 import { ClientPrediction } from "../../ClientPrediction/ClientPrediction";
+import { Scene } from "phaser";
+import { GameLayers } from "../../cameras-and-containers/GameLayers";
+import { DataEventEmitter } from "../../eventEmitter/EventEmiter";
 
 
 export class PlayerRenderer{
+    private readonly players = new Map<string, Player>();
+    private localPlayer?: Player;
     private readonly animationKeys:string[]=[
         "idle_","walk_","run_","","roll_","death_"
     ]
    
     constructor(private readonly room:Room<MyRoomState>,
+        private readonly scene:Scene,
         private readonly predict:Predict,
         private readonly clientPredict:ClientPrediction,
-        private readonly playerMap:PlayerMap,
-        private readonly gridData:GridData
+        private readonly gridData:GridData,
+        private readonly gameLayers:GameLayers
     )
     {
-        
+        this.bindRoomState();
+    }
+
+    public setLocalFacing(flipX: boolean): void {
+        if (this.localPlayer) {
+            this.localPlayer.sprite.flipX = flipX;
+        }
+    }
+
+    private bindRoomState(): void {
+        const callbacks = Callbacks.get(this.room);
+        callbacks.onAdd("players", (playerState) => {
+            const player = new Player("goblin_", this.scene, playerState.x, playerState.y);
+            this.gameLayers.addToWorld(player);
+            this.players.set(playerState.sessionId, player);
+
+            if (playerState.sessionId !== this.room.sessionId) {
+                return;
+            }
+
+            this.localPlayer = player;
+            this.clientPredict.init(playerState);
+            this.gameLayers.followPlayer(player);
+            callbacks.listen(playerState, "hp", (hp: number) => {
+                const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
+                DataEventEmitter.emiiter.emit("hp:change", hp, maxHp);
+            });
+            callbacks.listen(playerState, "modifiers", () => {
+                const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
+                DataEventEmitter.emiiter.emit("hp:change", playerState.hp, maxHp);
+            });
+            callbacks.listen(playerState, "stamina", (stamina: number) => {
+                DataEventEmitter.emiiter.emit("stamina:change", stamina, 100);
+            });
+        });
+
+        callbacks.onRemove("players", (playerState) => {
+            const player = this.players.get(playerState.sessionId);
+            player?.destroy(true);
+            this.players.delete(playerState.sessionId);
+
+            if (playerState.sessionId === this.room.sessionId) {
+                this.localPlayer = undefined;
+                this.gameLayers.stopFollowPlayer();
+            }
+        });
     }
 
     public update() {
@@ -31,8 +81,9 @@ export class PlayerRenderer{
   if (typeof players.forEach === "function") {
     players.forEach((p: any) => {
       const id = p.sessionId;
-      const player = this.playerMap.players.get(id);
-      const pstate =(id===this.room.sessionId)? this.clientPredict.getReconciler()?.state:p;
+    const player = this.players.get(id);
+      
+      const pstate =(id===this.room.sessionId && p.state !== StateCode.death)? this.clientPredict.getReconciler()?.state:p;
       if (player) {
        
         this.handleAnimation(pstate, player);
@@ -45,8 +96,8 @@ export class PlayerRenderer{
   // Fallback if players is a plain object map { [id]: player }
   for (const [id, p] of Object.entries(players)) {
     const sessionId = p.sessionId;
-      const player = this.playerMap.players.get(id);
-      const pstate =(sessionId===this.room.sessionId)? this.clientPredict.getReconciler()?.state:p;
+      const player = this.players.get(id);
+      const pstate =(sessionId===this.room.sessionId && p.state !== StateCode.death)? this.clientPredict.getReconciler()?.state:p;
       if (player&&pstate) {
        
         this.handleAnimation(pstate, player);
@@ -59,7 +110,7 @@ export class PlayerRenderer{
         const statecode=p.state;
         const stateAnimKey=this.animationKeys[statecode] ?? "";
         const itemCode=p.itemcode;
-        const itemKey= (itemCode==-1||itemCode==ItemCode.none)? '':ItemLogicRegistery.getItemLogic(itemCode).animKey;
+        const itemKey= (statecode===StateCode.death||itemCode==-1||itemCode==ItemCode.none)? '':ItemLogicRegistery.getItemLogic(itemCode).animKey;
         player.playAnim(stateAnimKey+itemKey,p.stateTimer);
         //console.log(`statecode: ${statecode}, itemCode: ${itemCode}, animKey: ${stateAnimKey+itemKey}`);
     }
