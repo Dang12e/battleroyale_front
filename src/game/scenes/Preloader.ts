@@ -41,6 +41,8 @@ export class Preloader extends Scene
         this.load.image('sword', 'itemicon/sword.png');
         this.load.image('medkit', 'itemicon/medkit.png');
         this.load.image('armor', 'itemicon/armor.png');
+        this.load.image('hammer', 'itemicon/hammer.png');
+        this.load.image('axe', 'itemicon/axe.png');
         this.load.spritesheet('vfx-explosion', 'vfx/impact_fireclouds_med_sheet.png', {
             frameWidth: 100,
             frameHeight: 100,
