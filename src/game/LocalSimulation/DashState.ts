@@ -1,9 +1,16 @@
 import { ItemCode } from "../items/ItemLogicRegistery";
 import { DefaultPlayerStats, speedModifier, StaminaSettings, StateCode, StatsEnum, timming } from "../../schemas/PlayerState";
-import { State, StateMachine } from "./StateMachine";
+import { State } from "./State";
+import type { StateMachine } from "./StateMachine";
 import { CollisionLogic } from "../CollisionLogic/CollisionLogic";
 
 export class DashState extends State {
+    private static instance?: DashState;
+
+    public static getInstance(): DashState {
+        return this.instance ?? (this.instance = new DashState());
+    }
+
     public constructor() {
         super(StateCode.dash);
     }

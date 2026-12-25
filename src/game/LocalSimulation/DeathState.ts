@@ -1,8 +1,15 @@
 import { StateCode } from "../../schemas/PlayerState";
 import { ItemCode } from "../items/ItemLogicRegistery";
-import { State, StateMachine } from "./StateMachine";
+import { State } from "./State";
+import type { StateMachine } from "./StateMachine";
 
 export class DeathState extends State {
+    private static instance?: DeathState;
+
+    public static getInstance(): DeathState {
+        return this.instance ?? (this.instance = new DeathState());
+    }
+
     public constructor() {
         super(StateCode.death);
     }

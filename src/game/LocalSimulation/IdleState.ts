@@ -1,13 +1,20 @@
 import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
 import { ItemCode } from "../items/ItemLogicRegistery";
 import { StaminaSettings, StateCode } from "../../schemas/PlayerState";
-import { State, StateMachine } from "./StateMachine";
+import { State } from "./State";
+import type { StateMachine } from "./StateMachine";
 import { DashState } from "./DashState";
 import { MoveState } from "./MoveState";
 import { Run } from "./Run";
 import { UseItemState } from "./UseItemState";
 
 export class IdleState extends State {
+    private static instance?: IdleState;
+
+    public static getInstance(): IdleState {
+        return this.instance ?? (this.instance = new IdleState());
+    }
+
     public constructor() {
         super(StateCode.idle);
     }
@@ -16,14 +23,14 @@ export class IdleState extends State {
         const { input } = stateMachine.getContext();
 
         if (hasAction(input.actions, ActionFlag.USE_ITEM)) {
-            stateMachine.changeState(new UseItemState());
+            stateMachine.changeState(UseItemState.getInstance());
         } else if (hasAction(input.actions, ActionFlag.ROLL)) {
-            stateMachine.changeState(new DashState());
+            stateMachine.changeState(DashState.getInstance());
         } else if (input.moveX !== 0 || input.moveY !== 0) {
             if (hasAction(input.actions, ActionFlag.RUN) && stateMachine.getContext().state.stamina > 20) {
-                stateMachine.changeState(new Run());
+                stateMachine.changeState(Run.getInstance());
             } else {
-                stateMachine.changeState(new MoveState());
+                stateMachine.changeState(MoveState.getInstance());
             }
         }
     }
