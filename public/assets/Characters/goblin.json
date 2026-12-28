@@ -1,0 +1,124 @@
+{
+	"textures": [
+		{
+			"image": "goblin",
+			"format": "RGBA8888",
+			"size": {
+				"w": 1859,
+				"h": 326
+			},
+			"scale": 1,
+			"frames": [
+				{
+					"filename": "spr_roll_strip10.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 960,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 882,
+						"h": 16
+					},
+					"frame": {
+						"x": 46,
+						"y": 46,
+						"w": 882,
+						"h": 16
+					}
+				},
+				{
+					"filename": "spr_attack_strip10.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 864,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 38,
+						"y": 8,
+						"w": 793,
+						"h": 32
+					},
+					"frame": {
+						"x": 1020,
+						"y": 46,
+						"w": 793,
+						"h": 32
+					}
+				},
+				{
+					"filename": "spr_run_strip8.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 768,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 21,
+						"w": 691,
+						"h": 18
+					},
+					"frame": {
+						"x": 46,
+						"y": 154,
+						"w": 691,
+						"h": 18
+					}
+				},
+				{
+					"filename": "spr_walk_strip8.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 768,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 691,
+						"h": 16
+					},
+					"frame": {
+						"x": 829,
+						"y": 170,
+						"w": 691,
+						"h": 16
+					}
+				},
+				{
+					"filename": "spr_idle_strip9.png",
+					"rotated": false,
+					"trimmed": true,
+					"sourceSize": {
+						"w": 768,
+						"h": 64
+					},
+					"spriteSourceSize": {
+						"x": 39,
+						"y": 23,
+						"w": 690,
+						"h": 16
+					},
+					"frame": {
+						"x": 46,
+						"y": 264,
+						"w": 690,
+						"h": 16
+					}
+				}
+			]
+		}
+	],
+	"meta": {
+		"app": "https://free-tex-packer.org",
+		"version": "0.7.0"
+	}
+}
