@@ -15,6 +15,7 @@ export class KeyboardInput extends InputModule
     {
         super(scene,lastestInput,room);
         const input =scene.input;
+        console.log('input :' +input);
         this.useKey=input.keyboard?.addKey(Input.Keyboard.KeyCodes.J);
         this.wasd={
             keyA:input.keyboard?.addKey(Input.Keyboard.KeyCodes.A),

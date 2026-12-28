@@ -1,5 +1,5 @@
 export class BaseItemLogic{
-    constructor(public code:number,public animKey:string,public iconKey:string,public staminaCost:number,public timeline:Timeline )
+    constructor(public code:number,public animKey:string,public iconKey:string,public staminaCost:number,public timeline:Timeline,public displayName:string )
     {
 
     }

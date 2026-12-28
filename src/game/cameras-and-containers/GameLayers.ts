@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import Phaser, { Scale, Scenes, Structs } from 'phaser';
 
 export interface WorldLayers {
   root: Phaser.GameObjects.Layer;
@@ -26,7 +26,7 @@ export class GameLayers {
   public readonly uiCamera: Phaser.Cameras.Scene2D.Camera;
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     uiCameraName = 'ui',
     followOptions?: CameraFollowOptions,
     playerContainer?: Phaser.GameObjects.Container,
@@ -48,6 +48,9 @@ export class GameLayers {
     if (playerContainer) {
       this.followPlayer(playerContainer, followOptions);
     }
+
+    scene.scale.on(Scale.Events.RESIZE, this.handleResize, this);
+    scene.events.once(Scenes.Events.SHUTDOWN, this.removeResizeListener, this);
   }
 
   public followPlayer(
@@ -95,6 +98,14 @@ export class GameLayers {
 
   public resize(width: number, height: number): void {
     this.uiCamera.setViewport(0, 0, width, height);
+  }
+
+  private readonly handleResize = (size: Structs.Size): void => {
+    this.resize(size.width, size.height);
+  };
+
+  private removeResizeListener(): void {
+    this.scene.scale.off(Scale.Events.RESIZE, this.handleResize, this);
   }
 
   public getWorldRoot(): Phaser.GameObjects.Layer {

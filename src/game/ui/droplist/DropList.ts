@@ -1,14 +1,7 @@
-import { GameObjects, Scene } from "phaser";
-import { HitZoneMeta } from "./HitzoneMeta";
-import { ItemState } from "../../schemas/ItemState";
-import { GridData } from "../gamedata/GridData";
-import { Player } from "../entities/Player";
-import { Cell } from "../gamedata/Cell";
-import { DataEventEmitter } from "../eventEmitter/EventEmiter";
-import { ItemLogicRegistery } from "../items/ItemLogicRegistery";
-import EventEmitter from "eventemitter3";
-
-
+import { GameObjects, Scale, Scene, Scenes, Structs } from "phaser";
+import { HitZoneMeta } from "../HitzoneMeta";
+import { ItemState } from "../../../schemas/ItemState";
+import { ItemLogicRegistery } from "../../items/ItemLogicRegistery";
 
 export interface DropCardView {
   root: GameObjects.Container;
@@ -22,16 +15,13 @@ export interface DropListUIOptions {
   scene: Scene;
   bgKey: string;
   iconEmptyKey: string;
-  gridData:GridData; // có hàm getCell(x,y), cell có Array<ItemState>
-  localPlayer:Player; //có gridPos= {x,y}
-  parent?: GameObjects.Layer; // Layer cha để gắn DropListUI vào
+  parent?: GameObjects.Layer;
   x?: number;
   y?: number;
   poolSize?: number;
   cardWidth?: number;
   cardHeight?: number;
   gap?: number;
-  
 }
 
 export class DropListUI extends GameObjects.Container {
@@ -41,66 +31,46 @@ export class DropListUI extends GameObjects.Container {
   private readonly cardWidth: number;
   private readonly cardHeight: number;
   private readonly gap: number;
-  private readonly gridData:GridData;
-  private readonly localPlayer:Player;
-  private currentCell:Cell;
-  private isDirty:boolean=false;
+  private readonly quickPickupHint: GameObjects.Text;
+  private readonly sceneRef: Scene;
 
   public constructor(options: DropListUIOptions) {
     super(options.scene, options.x ?? 0, options.y ?? 0);
+    this.sceneRef = options.scene;
     this.bgKey = options.bgKey;
     this.iconEmptyKey = options.iconEmptyKey;
     this.cardWidth = options.cardWidth ?? 180;
     this.cardHeight = options.cardHeight ?? 52;
     this.gap = options.gap ?? 6;
-    this.localPlayer=options.localPlayer
-    console.log("DropListUI constructor",this.localPlayer);
+
     if (options.parent) {
       options.parent.add(this);
     } else {
       options.scene.add.existing(this);
     }
 
-    this.createPool(options.poolSize ?? 10);
-    this.gridData=options.gridData;
+    this.quickPickupHint = options.scene.add.text(0, 0, "Press E to quickly pick up", {
+      fontFamily: "VT323, monospace",
+      fontSize: "16px",
+      color: "#ffe29a",
+      stroke: "#101820",
+      strokeThickness: 3,
+    }).setOrigin(0, 0);
+    this.quickPickupHint.setVisible(false);
+    this.add(this.quickPickupHint);
+
+    this.resize(options.scene.scale.width);
+    options.scene.scale.on(Scale.Events.RESIZE, this.handleResize, this);
+    options.scene.events.once(Scenes.Events.SHUTDOWN, this.removeResizeListener, this);
   }
-  public init()
+  init()
   {
-    DataEventEmitter.emiiter.on('items:add',(item:ItemState)=>
-    {
-      
-      if(this.currentCell&&this.currentCell.col==item.x&&this.currentCell.row==item.y)
-        {
-          this.isDirty=true;
-          console.log('isDirty');
-      }
-    });
-    DataEventEmitter.emiiter.on('items:remove',(item:ItemState)=>
-    {
-     
-      if(this.currentCell&&this.currentCell.col==item.x&&this.currentCell.row==item.y)
-        {
-          this.isDirty=true;
-           console.log('isDirty');
-      }
-    })
-  }
-  override update(_time:number,delta:number): void {
-    
-      if(!this.localPlayer) return;
-      const gridPos=this.localPlayer.gridPos;
-      const newCell= this.gridData.getCell(gridPos);
-      
-      if(newCell!=this.currentCell||this.isDirty)
-      {
-        this.currentCell=newCell;
-        this.handleDropListChange(this.currentCell.itemsList);
-        this.isDirty=false;
-      }
+    this.createPool(10);
   }
 
-  private handleDropListChange (items: ItemState[]){
-    // Nếu server gửi nhiều hơn poolSize thì mở rộng thêm cho đủ
+  public render(items: readonly ItemState[]): void {
+    this.quickPickupHint.setY(items.length * (this.cardHeight + this.gap) + 4);
+
     if (items.length > this.pool.length) {
       this.createPool(items.length - this.pool.length);
     }
@@ -111,32 +81,27 @@ export class DropListUI extends GameObjects.Container {
       const meta = card.hitZone.getData("meta") as HitZoneMeta;
 
       if (item) {
-        // 1. Hiện thẻ và cập nhật hiển thị
+        const iconKey = ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? "";
+
         card.root.setVisible(true);
         card.root.setPosition(0, i * (this.cardHeight + this.gap));
 
         card.icon
-          .setTexture(ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? "")
+          .setTexture(iconKey)
           .setDisplaySize(this.cardHeight - 12, this.cardHeight - 12)
           .setVisible(true);
 
-        const text =
-          item.durability !== undefined
-            ? `${ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? ""} (${item.durability})`
-            : ItemLogicRegistery.getItemLogic(item.code)?.iconKey ?? "";
+        const text = item.durability !== undefined ? `${iconKey} (${item.durability})` : iconKey;
         card.label.setText(text);
 
-        // 2. Cập nhật metadata cho DragController
-        meta.tag='droplist';
+        meta.tag = "droplist";
         meta.index = i;
         meta.itemId = item.itemId;
-        meta.textureKey = ItemLogicRegistery.getItemLogic(item.code)?.iconKey;
+        meta.textureKey = iconKey;
 
-        // 3. Bật tương tác & kéo
         card.hitZone.setInteractive({ useHandCursor: true });
         this.scene.input.setDraggable(card.hitZone, true);
       } else {
-        // Thẻ dư -> cất về pool (ẩn & khóa input)
         card.root.setVisible(false);
         card.icon.setVisible(false);
         card.label.setText("");
@@ -148,7 +113,27 @@ export class DropListUI extends GameObjects.Container {
         this.scene.input.setDraggable(card.hitZone, false);
       }
     }
+  }
+
+  public clear(): void {
+    this.render([]);
+  }
+
+  public setQuickPickupHintVisible(visible: boolean): void {
+    this.quickPickupHint.setVisible(visible);
+  }
+
+  public resize(width: number): void {
+    this.setPosition(width - this.cardWidth - 16, 16);
+  }
+
+  private readonly handleResize = (size: Structs.Size): void => {
+    this.resize(size.width);
   };
+
+  private removeResizeListener(): void {
+    this.sceneRef.scale.off(Scale.Events.RESIZE, this.handleResize, this);
+  }
 
   private createPool(count: number): void {
     const startIndex = this.pool.length;
@@ -183,12 +168,10 @@ export class DropListUI extends GameObjects.Container {
       const hitZone = this.scene.add
         .zone(this.cardWidth / 2, this.cardHeight / 2, this.cardWidth, this.cardHeight)
         .setData("meta", metadata)
-        .setInteractive({ useHandCursor: true });
-      
+        .setInteractive({ useHandCursor: true ,draggable:false});
 
-      // Mặc định khóa khi mới tạo (nằm trong pool chờ)
       hitZone.disableInteractive();
-      this.scene.input.setDraggable(hitZone, true);
+      
       this.scene.input.setDraggable(hitZone, false);
 
       root.add([bg, icon, label, hitZone]);

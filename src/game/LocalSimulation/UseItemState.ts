@@ -3,16 +3,23 @@ import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
 import { StateCode } from "../../schemas/PlayerState";
 import { ItemCode, ItemLogicRegistery } from "../items/ItemLogicRegistery";
 import { DashState } from "./DashState";
-import { State, StateMachine } from "./StateMachine";
+import { State } from "./State";
+import type { StateMachine } from "./StateMachine";
 
 export class UseItemState extends State {
+    private static instance?: UseItemState;
+
+    public static getInstance(): UseItemState {
+        return this.instance ?? (this.instance = new UseItemState());
+    }
+
     public constructor() {
         super(StateCode.useItem);
     }
 
     public handleTransition(stateMachine: StateMachine): void {
         const input = stateMachine.getContext().input;
-        if(hasAction(input.actions,ActionFlag.ROLL)) stateMachine.changeState(new DashState());
+        if(hasAction(input.actions,ActionFlag.ROLL)) stateMachine.changeState(DashState.getInstance());
     }
     public enter(stateMachine: StateMachine): void {
         const context=stateMachine.getContext();

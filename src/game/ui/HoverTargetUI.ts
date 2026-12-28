@@ -1,32 +1,25 @@
+import { Callbacks, Room } from "@colyseus/sdk";
 import { GameObjects, Scene } from "phaser";
-import { Player } from "../entities/Player";
+import { MyRoomState } from "../../schemas/MyRoomState";
+import type { PlayerState } from "../../schemas/PlayerState";
 import { GridData } from "../gamedata/GridData";
-import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 
 export interface HoverTargetUIOptions {
   scene: Scene;
+  room: Room<MyRoomState>;
   gridData: GridData;
-  localPlayer: Player;
-  direction?: boolean;
   parent?: GameObjects.Layer;
 }
 
 export class HoverTargetUI extends GameObjects.Container {
   private readonly gridData: GridData;
-  private readonly localPlayer: Player;
+  private localPlayerState?: PlayerState;
   private readonly highlight: GameObjects.Graphics;
-  private direction: boolean;
   private targetKey?: string;
-
-  private readonly handleDirectionChange = (direction: boolean): void => {
-    this.direction = direction;
-  };
 
   public constructor(options: HoverTargetUIOptions) {
     super(options.scene);
     this.gridData = options.gridData;
-    this.localPlayer = options.localPlayer;
-    this.direction = options.direction ?? false;
     this.highlight = this.scene.add.graphics();
     this.add(this.highlight);
     this.setDepth(15);
@@ -37,12 +30,26 @@ export class HoverTargetUI extends GameObjects.Container {
       options.scene.add.existing(this);
     }
 
-    DataEventEmitter.emiiter.on("dir:change", this.handleDirectionChange);
+    const callbacks = Callbacks.get(options.room);
+    callbacks.onAdd("players", (playerState) => {
+      if (playerState.sessionId === options.room.sessionId) {
+        this.localPlayerState = playerState;
+      }
+    });
+    callbacks.onRemove("players", (playerState) => {
+      if (playerState.sessionId === options.room.sessionId) {
+        this.localPlayerState = undefined;
+        this.clearTarget();
+      }
+    });
   }
 
   public override update(): void {
-    const playerGridPos = this.localPlayer.gridPos;
-    const targetX = playerGridPos.x + (this.direction ? -1 : 1);
+    if (!this.localPlayerState) {
+      return;
+    }
+    const playerGridPos = this.gridData.getGridPos(this.localPlayerState.x, this.localPlayerState.y);
+    const targetX = playerGridPos.x + (this.localPlayerState.dir ? -1 : 1);
     const targetY = playerGridPos.y;
 
     if (
@@ -71,7 +78,6 @@ export class HoverTargetUI extends GameObjects.Container {
   }
 
   public override destroy(fromScene?: boolean): void {
-    DataEventEmitter.emiiter.off("dir:change", this.handleDirectionChange);
     super.destroy(fromScene);
   }
 

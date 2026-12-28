@@ -1,0 +1,91 @@
+<link rel="stylesheet" href="/assets/ui/lobby.css">
+
+<div class="lobby-root">
+  <div class="lobby-overlay"></div>
+
+  <main class="lobby-card">
+    <header class="lobby-header">
+      <div class="brand">
+        <span class="brand-mark">❄</span>
+        <div>
+          <p class="eyebrow">KMA BATTLEROYAL</p>
+          <h1>FROST<span>FALL</span></h1>
+        </div>
+      </div>
+      <div class="season-tag">🎄 HOLIDAY EVENT</div>
+    </header>
+
+    <section class="welcome">
+      <p class="eyebrow">THE ISLAND IS WAITING</p>
+      <h2>Survive the <span>cold.</span></h2>
+      <p class="welcome-copy">Be the last one standing.</p>
+    </section>
+
+    <section class="auth-panel" id="auth-panel">
+      <form id="login-form" class="login-form">
+        <label>
+          <span>EMAIL</span>
+          <input id="email" name="email" type="email" placeholder="Enter email" autocomplete="email" required>
+        </label>
+        <label>
+          <span>PASSWORD</span>
+          <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+        </label>
+        <button id="login-button" class="button button-primary" type="submit">LOG IN <span>→</span></button>
+      </form>
+
+      <div id="user-session" class="user-session" hidden>
+        <div class="user-avatar" id="current-avatar">P</div>
+        <div class="user-meta">
+          <span class="muted-label">SIGNED IN AS</span>
+          <strong id="current-username">Player</strong>
+        </div>
+        <button id="logout-button" class="button button-quiet" type="button">LOG OUT</button>
+      </div>
+      <p id="auth-message" class="auth-message" aria-live="polite">Sign in to join the battle.</p>
+    </section>
+
+    <section class="action-panel">
+      <button id="quick-game-button" class="button button-play" type="button" disabled>
+        <span class="play-icon">▶</span>
+        <span><strong>QUICK GAME</strong><small>Find players automatically</small></span>
+        <span class="button-arrow">→</span>
+      </button>
+    </section>
+
+    <section id="matchmaking-panel" class="matchmaking-panel" hidden>
+      <div class="matchmaking-heading">
+        <div>
+          <p class="eyebrow">MATCHMAKING</p>
+          <h3>Finding survivors<span class="loading-dots">...</span></h3>
+        </div>
+        <div class="queue-clock" id="queue-clock">00:00</div>
+      </div>
+      <div class="queue-footer">
+        <span id="queue-status">Searching for players</span>
+        <button id="cancel-button" class="button button-cancel" type="button">CANCEL</button>
+      </div>
+    </section>
+
+    <footer class="lobby-footer">
+      <span>© FROSTFALL ARENA</span>
+      <span>● SERVER STATUS: ONLINE</span>
+    </footer>
+  </main>
+</div>
+
+
+
+<div id="error-alert" class="px-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-message" hidden>
+  <div class="px-alert-modal" role="alert">
+    <div class="px-alert-header">
+      <span class="px-alert-icon" aria-hidden="true">!</span>
+      <h3 id="alert-title" class="px-alert-title">Lỗi</h3>
+      <button type="button" class="px-alert-close" id="alert-close" aria-label="Đóng thông báo">×</button>
+    </div>
+    <p id="alert-message" class="px-alert-message">Đã xảy ra lỗi.</p>
+    <div class="px-alert-actions">
+      <button type="button" class="button px-alert-ok" id="alert-ok">ĐÃ HIỂU</button>
+    </div>
+  </div>
+</div>

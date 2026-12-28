@@ -1,13 +1,20 @@
 import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
 import { ItemCode } from "../items/ItemLogicRegistery";
 import { DefaultPlayerStats, StateCode, StatsEnum, StaminaSettings } from "../../schemas/PlayerState";
-import { State, StateMachine } from "./StateMachine";
+import { State } from "./State";
+import type { StateMachine } from "./StateMachine";
 import { DashState } from "./DashState";
 import { Run } from "./Run";
 import { UseItemState } from "./UseItemState";
 import { CollisionLogic } from "../CollisionLogic/CollisionLogic";
 
 export class MoveState extends State {
+    private static instance?: MoveState;
+
+    public static getInstance(): MoveState {
+        return this.instance ?? (this.instance = new MoveState());
+    }
+
     public constructor() {
         super(StateCode.walk);
     }
@@ -16,12 +23,12 @@ export class MoveState extends State {
         const { input } = stateMachine.getContext();
 
         if (hasAction(input.actions, ActionFlag.USE_ITEM)) {
-            stateMachine.changeState(new UseItemState());
+            stateMachine.changeState(UseItemState.getInstance());
         } else if (hasAction(input.actions, ActionFlag.ROLL) && stateMachine.getContext().state.stamina >= StaminaSettings.rollCost) {
-            stateMachine.changeState(new DashState());
+            stateMachine.changeState(DashState.getInstance());
         }
         else if (hasAction(input.actions, ActionFlag.RUN) && stateMachine.getContext().state.stamina > 20) {
-            stateMachine.changeState(new Run());
+            stateMachine.changeState(Run.getInstance());
         }
     }
     public update(stateMachine: StateMachine, dt: number): void {

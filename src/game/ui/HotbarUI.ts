@@ -1,5 +1,5 @@
 // hotbar.ui.ts
-import { GameObjects, Scene } from "phaser";
+import { GameObjects, Scale, Scene, Scenes, Structs } from "phaser";
 import { HitZoneMeta } from "./HitzoneMeta";
 import { DataEventEmitter} from "../eventEmitter/EventEmiter";
 import { ItemState } from "../../schemas/ItemState";
@@ -32,12 +32,14 @@ export class HotbarUI extends GameObjects.Container {
   private readonly slotSize: number;
   private readonly gap: number;
   private readonly defaultIconKey: string;
+  private readonly sceneRef: Scene;
   private selectedSlot: number | null = 0;
   private hoveredSlot: number | null = null;
 
 
   public constructor(options: HotbarUIOptions) {
     super(options.scene, options.x ?? 0, options.y ?? 0);
+    this.sceneRef = options.scene;
     this.bgKey = options.bgKey;
     this.slotSize = options.slotSize ?? 64;
     this.gap = options.gap ?? 8;
@@ -48,12 +50,28 @@ export class HotbarUI extends GameObjects.Container {
       options.scene.add.existing(this);
     }
     this.createSlots(5);
+    this.resize(options.scene.scale.width, options.scene.scale.height);
+    options.scene.scale.on(Scale.Events.RESIZE, this.handleResize, this);
+    options.scene.events.once(Scenes.Events.SHUTDOWN, this.removeResizeListener, this);
   }
 
   public init(): void {
     DataEventEmitter.emiiter.on("hotbar:change", (slot:number,item:ItemState)=>this.change(slot,item));
     DataEventEmitter.emiiter.on("hotbar:equip", (slot: number | null) => this.equip(slot));
     DataEventEmitter.emiiter.on("hotbar:select", (slot: number | null) => this.select(slot));
+  }
+
+  public resize(width: number, height: number): void {
+    const totalWidth = this.slots.length * this.slotSize + (this.slots.length - 1) * this.gap;
+    this.setPosition((width - totalWidth) / 2, height - this.slotSize - 16);
+  }
+
+  private readonly handleResize = (size: Structs.Size): void => {
+    this.resize(size.width, size.height);
+  };
+
+  private removeResizeListener(): void {
+    this.sceneRef.scale.off(Scale.Events.RESIZE, this.handleResize, this);
   }
 
   private change(slot:number, item:ItemState)

@@ -1,14 +1,22 @@
 import { ActionFlag, hasAction } from "../../schemas/PlayerInput";
 import { ItemCode } from "../items/ItemLogicRegistery";
 import { DefaultPlayerStats, speedModifier, StaminaSettings, StateCode, StatsEnum } from "../../schemas/PlayerState";
-import { State, StateMachine } from "./StateMachine";
+import { State } from "./State";
+import type { StateMachine } from "./StateMachine";
 import { DashState } from "./DashState";
 import { IdleState } from "./IdleState";
 import { MoveState } from "./MoveState";
 import { UseItemState } from "./UseItemState";
 import { CollisionLogic } from "../CollisionLogic/CollisionLogic";
+import { ItemState } from "../../schemas/ItemState";
 
 export class Run extends State {
+    private static instance?: Run;
+
+    public static getInstance(): Run {
+        return this.instance ?? (this.instance = new Run());
+    }
+
     public constructor() {
         super(StateCode.run);
     }
@@ -18,13 +26,13 @@ export class Run extends State {
         const state=stateMachine.getContext().state;
 
         if(state.stamina<=0) {
-            stateMachine.changeState(hasAction(input.actions,ActionFlag.WALK)?new MoveState():new IdleState());
+            stateMachine.changeState(hasAction(input.actions,ActionFlag.WALK)?MoveState.getInstance():IdleState.getInstance());
         } else if (hasAction(input.actions, ActionFlag.USE_ITEM)) {
-            stateMachine.changeState(new UseItemState());
+            stateMachine.changeState(UseItemState.getInstance());
         } else if (hasAction(input.actions, ActionFlag.ROLL) && state.stamina>=StaminaSettings.rollCost) {
-            stateMachine.changeState(new DashState());
+            stateMachine.changeState(DashState.getInstance());
         } else if (!hasAction(input.actions,ActionFlag.RUN)) {
-            stateMachine.changeState(hasAction(input.actions,ActionFlag.WALK)?new MoveState():new IdleState());
+            stateMachine.changeState(hasAction(input.actions,ActionFlag.WALK)?MoveState.getInstance():IdleState.getInstance());
         }
         
     }

@@ -1,183 +1,278 @@
-import { GameObjects, Scene, Scenes } from "phaser";
-import { Client, Room } from "@colyseus/sdk";
-import { GameStateCode, MyRoomState } from "../../schemas/MyRoomState";
+import { Scene, Scenes } from 'phaser';
+import { LobbyController } from "../../uicontroller/LobbyController"
+import { ApiClient, HttpError } from '../../helpers/ApiClient';
+import { accountNameStorage, matchmakingStorage, tokenStorage } from '../../helpers/TokenStorage';
+import { Client, Room } from '@colyseus/sdk';
+import { GameStateCode, MyRoomState } from '../../schemas/MyRoomState';
 
+const LOBBY_HTML_KEY = 'lobbyHtml';
+const LOBBY_HTML_URL = '/assets/ui/lobby.html';
 
+function getRequestErrorMessage(error: unknown, fallback: string): string {
+  if (error instanceof HttpError) {
+    if (
+      typeof error.data === 'object' &&
+      error.data !== null &&
+      'message' in error.data &&
+      typeof error.data.message === 'string'
+    ) {
+      return error.data.message;
+    }
+    return `${fallback} (HTTP ${error.status}).`;
+  }
 
-export interface GameSceneData {
-  room: Room<MyRoomState>;
+  if (error instanceof Error && error.message) {
+    return `${fallback}: ${error.message}`;
+  }
+
+  return fallback;
 }
 
 export class LobbyScene extends Scene {
-  private client!: Client;
-  private room: Room<MyRoomState> | null = null;
+  private ui?: LobbyController;
+  private apiClient:ApiClient;
+  private client:Client;
+  private room?:Room<MyRoomState>
+  private queueStartedAt?:number;
 
-  private isSearching = false;
-  private hasTransitioned = false;
-  private roomStateChangeHandler?: (state: MyRoomState) => void;
-  private roomLeaveHandler?: (code: number) => void;
-  private roomErrorHandler?: (code: number, message?: string) => void;
-
-  private quickMatchBtn!: GameObjects.Text;
-  private statusText!: GameObjects.Text;
-  private playerCountText!: GameObjects.Text;
-
-  private readonly serverUrl = "ws://localhost:2567";
-  private readonly roomName = "my_room";
 
   constructor() {
-    super({ key: "LobbyScene" });
+    super('LobbyScene');
+  }
+
+  preload(): void {
+    // Chỉ load nếu chưa có trong cache (tránh tải lại khi restart/quay lại scene)
+    if (!this.cache.text.exists(LOBBY_HTML_KEY)) {
+      this.load.text(LOBBY_HTML_KEY, LOBBY_HTML_URL);
+    }
   }
 
   create(): void {
-    this.client = new Client(this.serverUrl);
-    this.isSearching = false;
-    this.hasTransitioned = false;
-    this.room = null;
+    this.apiClient=new ApiClient("https://kma-backend.onrender.com/");
+    const parent = this.game.scale.parent;
+    if (!(parent instanceof HTMLElement)) {
+      throw new Error('LobbyScene requires an HTMLElement scale parent.');
+    }
 
-    const { width, height } = this.scale;
+    const html = this.cache.text.get(LOBBY_HTML_KEY);
+    if (!html) {
+      throw new Error(`Missing cached HTML for key "${LOBBY_HTML_KEY}".`);
+    }
+    this.client=new Client("http://localhost:2567");
 
-    this.add
-      .text(width / 2, height * 0.25, "LOBBY", {
-        fontSize: "40px",
-        color: "#ffffff",
-        fontStyle: "bold",
-      })
-      .setOrigin(0.5);
+    this.ui = new LobbyController(parent, html);
+    this.ui.open();
 
-    this.quickMatchBtn = this.add
-      .text(width / 2, height * 0.45, "Quick Match", {
-        fontSize: "28px",
-        color: "#ffffff",
-        backgroundColor: "#2563eb",
-        padding: { x: 28, y: 14 },
-      })
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true });
+    this.events.on(Scenes.Events.SLEEP, this.onSleep, this);
+    this.events.on(Scenes.Events.WAKE, this.onWake, this);
+    this.events.once(Scenes.Events.SHUTDOWN, this.onShutdown, this);
+    this.bindEvents();
 
-    this.statusText = this.add
-      .text(width / 2, height * 0.6, "", {
-        fontSize: "22px",
-        color: "#facc15",
-      })
-      .setOrigin(0.5);
+    const token = tokenStorage.get();
+    const accountName = accountNameStorage.get();
+    if (token && accountName) {
+      this.showSignedInAccount(accountName);
+    } else if (token) {
+      void this.restoreAccountName(token);
+    }
 
-    this.playerCountText = this.add
-      .text(width / 2, height * 0.68, "", {
-        fontSize: "20px",
-        color: "#e2e8f0",
-      })
-      .setOrigin(0.5);
-
-    this.quickMatchBtn.on("pointerdown", () => {
-      void this.startQuickMatch();
-    });
-
-    this.events.once(Scenes.Events.SHUTDOWN, this.cleanup, this);
   }
-  
-  private async startQuickMatch(): Promise<void> {
-    if (this.isSearching || this.hasTransitioned) return;
 
-    this.isSearching = true;
-    this.setButtonEnabled(false);
-    this.statusText.setText("Đang tìm trận...");
-    this.playerCountText.setText("Người chơi: 0");
+  private bindEvents(){
+    const refs = this.ui?.refs;
+    if (!refs) return;
+
+    refs.loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault(); // <-- chặn trang reload
+
+      const email = refs.emailInput.value.trim();
+      const password = refs.passwordInput.value;
+      refs.loginButton.disabled = true;
+      refs.authMessage.classList.remove('error');
+
+      try {
+        const res = await this.apiClient.post<{ token: string }>('api/auth/login', {
+          body: { email, password },
+        });
+        const profile = await this.apiClient.get<{ user: { full_name: string } }>(
+          'api/auth/me',
+          { token: res.token }
+        );
+
+        tokenStorage.set(res.token);
+        accountNameStorage.set(profile.user.full_name);
+        this.showSignedInAccount(profile.user.full_name);
+      } catch (err) {
+        console.error(err);
+        this.ui?.showErrorAlert(
+          getRequestErrorMessage(err, 'Không thể đăng nhập.'),
+          'Lỗi đăng nhập'
+        );
+      } finally {
+        refs.loginButton.disabled = false;
+      }
+    });
+    refs.logoutButton.addEventListener('click',()=>{
+      const refs=this.ui?.refs;
+      if(!refs) return;
+      if (this.room) {
+        void this.room.leave();
+        this.room = undefined;
+      }
+      this.resetMatchmakingUi();
+      refs.userSession.hidden=true;
+      refs.loginForm.hidden=false;
+      refs.quickGameButton.disabled=true;
+      refs.authMessage.innerText='log in to join the battle';
+      tokenStorage.clear();
+      accountNameStorage.clear();
+    })
+    refs.quickGameButton.addEventListener('click', () => {
+      void this.beginMatchmaking();
+    });
+    refs.cancelButton.addEventListener('click',()=>
+    {
+        if(this.room && this.room.state.gamestate==GameStateCode.WAITING_CLIENT) return;
+       if(this.room) this.room.leave();
+       this.room=undefined;
+       this.resetMatchmakingUi();
+    })
+  }
+
+  private onSleep(): void {
+    this.ui?.close();
+  }
+
+  private onWake(): void {
+    this.ui?.open();
+  }
+
+  private onShutdown(): void {
+    this.events.off(Scenes.Events.SLEEP, this.onSleep, this);
+    this.events.off(Scenes.Events.WAKE, this.onWake, this);
+    this.ui?.destroy();
+    this.ui = undefined;
+  }
+  private onRoomJoined(room:Room<MyRoomState>)
+  {
+    this.room=room;
+    this.queueStartedAt=performance.now();
+    const refs=this.ui?.refs;
+    if(!refs) return;
+    refs.quickGameButton.disabled=true;
+    refs.matchmakingPanel.hidden=false;
+    refs.queueClock.innerText='00:00';
+    refs.queueStatus.innerText='Searching for players';
+     //this.scene.start('BattleRoyale',{room:room});
+  }
+
+  private showSignedInAccount(name: string): void {
+    const refs = this.ui?.refs;
+    if (!refs) return;
+    refs.quickGameButton.disabled = false;
+    refs.userSession.hidden = false;
+    refs.loginForm.hidden = true;
+    refs.authMessage.innerText = '';
+    refs.currentUsername.innerText = name;
+    refs.currentAvatar.innerText = name.trim().charAt(0).toUpperCase() || 'P';
+  }
+
+  private async restoreAccountName(token: string): Promise<void> {
+    try {
+      const profile = await this.apiClient.get<{ user: { full_name: string } }>(
+        'api/auth/me',
+        { token }
+      );
+      if (tokenStorage.get() !== token) return;
+      accountNameStorage.set(profile.user.full_name);
+      this.showSignedInAccount(profile.user.full_name);
+    } catch (err) {
+      console.error(err);
+      this.ui?.showErrorAlert(
+        getRequestErrorMessage(err, 'Không thể khôi phục phiên đăng nhập.'),
+        'Lỗi đăng nhập'
+      );
+    }
+  }
+
+  private async beginMatchmaking(): Promise<void> {
+    const refs = this.ui?.refs;
+    const token = tokenStorage.get();
+    if (!refs || !token) {
+      matchmakingStorage.set(false);
+      this.resetMatchmakingUi();
+      return;
+    }
+
+    matchmakingStorage.set(true);
+    this.showMatchmakingPanel('Connecting to matchmaking...');
+    try {
+      const ticket = await this.apiClient.get<{ ticket: string }>(
+        'api/game/ticket',
+        { token }
+      );
+      this.client.auth.token = ticket.ticket;
+    } catch (err) {
+      console.error(err);
+      this.resetMatchmakingUi();
+      this.ui?.showErrorAlert(
+        getRequestErrorMessage(err, 'Không thể lấy vé game từ server.'),
+        'Lỗi ghép trận'
+      );
+      return;
+    }
 
     try {
-      const room = await this.client.joinOrCreate<MyRoomState>(this.roomName);
-      this.room = room;
-
-      this.bindRoomEvents(room);
-      this.syncState(room.state);
+      const room = await this.client.joinOrCreate<MyRoomState>(
+        'my_room',
+        { token: this.client.auth.token }
+      );
+      this.onRoomJoined(room);
     } catch (err) {
-      console.error("QuickMatch error:", err);
-      this.isSearching = false;
-      this.setButtonEnabled(true);
-      this.statusText.setText("Tìm trận thất bại, thử lại.");
+      console.error(err);
+      this.resetMatchmakingUi();
+      this.ui?.showErrorAlert(
+        getRequestErrorMessage(err, 'Không thể kết nối ghép trận.'),
+        'Lỗi ghép trận'
+      );
     }
   }
 
-  private bindRoomEvents(room: Room<MyRoomState>): void {
-    this.roomStateChangeHandler = (state) => {
-      this.syncState(state);
-    };
-    room.onStateChange(this.roomStateChangeHandler);
-
-    this.roomLeaveHandler = (code) => {
-      if (this.hasTransitioned) return;
-      console.warn("Left lobby room with code:", code);
-      this.isSearching = false;
-      this.room = null;
-      this.setButtonEnabled(true);
-      this.statusText.setText("Đã rời phòng chờ.");
-      this.playerCountText.setText("");
-    };
-    room.onLeave(this.roomLeaveHandler);
-
-    this.roomErrorHandler = (code, message) => {
-      console.error("Room error:", code, message);
-      this.statusText.setText(`Lỗi phòng (${code}).`);
-    };
-    room.onError(this.roomErrorHandler);
+  private showMatchmakingPanel(status: string): void {
+    const refs = this.ui?.refs;
+    if (!refs) return;
+    refs.quickGameButton.disabled = true;
+    refs.matchmakingPanel.hidden = false;
+    refs.queueStatus.innerText = status;
   }
 
-  private syncState(state: MyRoomState | undefined): void {
-    if (!state || this.hasTransitioned) return;
-
-    const playerNumber = state.playernumber ?? 0;
-    if (this.isSearching) {
-      this.statusText.setText("Đang tìm trận...");
-      this.playerCountText.setText(`Người chơi: ${playerNumber}`);
+  update(): void {
+    if(this.room && this.queueStartedAt !== undefined)
+    {
+      const elapsedSeconds=Math.floor((performance.now()-this.queueStartedAt)/1000);
+      const minutes=String(Math.floor(elapsedSeconds/60)).padStart(2,'0');
+      const seconds=String(elapsedSeconds%60).padStart(2,'0');
+      if(this.ui?.refs) this.ui.refs.queueClock.innerText=`${minutes}:${seconds}`;
     }
-
-    if (state.gamestate === GameStateCode.WAITING_CLIENT) {
-      this.transitionToGame();
+    if(this.room && this.room.state && this.room.state.gamestate===GameStateCode.WAITING_CLIENT)
+    {
+      matchmakingStorage.set(false);
+      this.scene.start('BattleRoyale',{room:this.room} satisfies GameSceneData);
     }
   }
 
-  private transitionToGame(): void {
-    if (this.hasTransitioned || !this.room) return;
-    this.hasTransitioned = true;
-
-    const activeRoom = this.room;
-    this.unbindRoomEvents(activeRoom);
-    this.scene.start("BattleRoyale", { room: activeRoom } satisfies GameSceneData);
+  private resetMatchmakingUi():void
+  {
+    this.queueStartedAt=undefined;
+    matchmakingStorage.set(false);
+    const refs=this.ui?.refs;
+    if(!refs) return;
+    refs.matchmakingPanel.hidden=true;
+    refs.quickGameButton.disabled=!tokenStorage.get();
+    refs.queueClock.innerText='00:00';
   }
+}
 
-  private setButtonEnabled(enabled: boolean): void {
-    if (enabled) {
-      this.quickMatchBtn.setInteractive({ useHandCursor: true });
-      this.quickMatchBtn.setAlpha(1);
-    } else {
-      this.quickMatchBtn.disableInteractive();
-      this.quickMatchBtn.setAlpha(0.6);
-    }
-  }
-
-  private cleanup(): void {
-    this.quickMatchBtn?.removeAllListeners();
-    if (this.room) {
-      this.unbindRoomEvents(this.room);
-    }
-    if (!this.hasTransitioned && this.room) {
-      void this.room.leave();
-      this.room = null;
-    }
-  }
-
-  private unbindRoomEvents(room: Room<MyRoomState>): void {
-    if (this.roomStateChangeHandler) {
-      room.onStateChange.remove(this.roomStateChangeHandler);
-      this.roomStateChangeHandler = undefined;
-    }
-    if (this.roomLeaveHandler) {
-      room.onLeave.remove(this.roomLeaveHandler);
-      this.roomLeaveHandler = undefined;
-    }
-    if (this.roomErrorHandler) {
-      room.onError.remove(this.roomErrorHandler);
-      this.roomErrorHandler = undefined;
-    }
-  }
+export interface GameSceneData{
+  room:Room<MyRoomState>
 }
