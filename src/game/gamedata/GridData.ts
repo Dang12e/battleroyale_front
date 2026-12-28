@@ -23,9 +23,7 @@ export class GridData {
     private readonly cells: Cell[][];
 
     private destroyed = false;
-    private readonly callbacks: StateCallbackStrategy<MyRoomState>;
-    private readonly handleAdd: (item: any) => void;
-   private readonly handleRemove: (item: any) => void;
+    
 
     constructor(config: GridDataConfig) {
         if (config.width <= 0 || config.height <= 0) {
@@ -46,21 +44,9 @@ export class GridData {
         this.subscribeToDroppedItems();
 
         this.cells = this.createCells(config.collision);
-    this.callbacks = Callbacks.get(config.room);
     
-    this.handleAdd = (item) => {
-      if (this.destroyed) return;
-      const cell = this.getCell({ x: item.x, y: item.y });
-      cell?.pushItem(item);
-    };
-    this.handleRemove = (item) => {
-      if (this.destroyed) return;
-      const cell = this.getCell({ x: item.x, y: item.y });
-      cell?.removeItem(item);
-    };
-
-    this.callbacks.onAdd("droppedItems", this.handleAdd);
-    this.callbacks.onRemove("droppedItems", this.handleRemove);
+    
+    
     }
 
     private subscribeToDroppedItems(): void {

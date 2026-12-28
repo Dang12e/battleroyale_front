@@ -13,6 +13,7 @@ export class Player extends GameObjects.Container {
   private readonly onAnimCompleteBound: (anim: Phaser.Animations.Animation) => void;
 
   constructor(
+    
     private texturePrefix: string,
     scene: Phaser.Scene,
     x: number,
@@ -20,6 +21,7 @@ export class Player extends GameObjects.Container {
     name: string,
     nameColor = '#ffffff',
     depth = 20,
+    
   ) {
     super(scene, x, y);
     this.sprite = scene.add.sprite(0, 0, 'goblin');
@@ -53,13 +55,14 @@ export class Player extends GameObjects.Container {
    * @param repeat   -1 = loop, 0 = one-shot
    */
   public playAnim(animKey: string, _timer = 0, repeat = -1): void {
+   
     const anim = this.texturePrefix + animKey;
     if (this.currentAnim === anim && this.currentRepeat === repeat) return;
 
     this.currentAnim = anim;
     this.currentRepeat = repeat;
     this.sprite.stop();
-    this.sprite.play({ key: anim, repeat });
+    this.sprite.play({ key: anim, repeat:repeat,duration:_timer });
   }
 
   public flashDamage(): void {
