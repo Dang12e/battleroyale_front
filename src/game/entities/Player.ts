@@ -66,6 +66,7 @@ this.sprite.on('animationcomplete', this.onAnimCompleteBound);
     this.currentRepeat = repeat;
     this.sprite.stop();
     this.sprite.play({ key: anim, repeat:repeat});
+    if(repeat!=0) return;
     this.sprite.anims.timeScale = this.sprite.anims.duration > 0
   ? this.sprite.anims.duration / (_timer*1000)
   : 1;
