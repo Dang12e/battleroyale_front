@@ -46,8 +46,8 @@ export class GridData {
         this.subscribeToDroppedItems();
 
         this.cells = this.createCells(config.collision);
-    this.callbacks = Callbacks.get(this.room);
-
+    this.callbacks = Callbacks.get(config.room);
+    
     this.handleAdd = (item) => {
       if (this.destroyed) return;
       const cell = this.getCell({ x: item.x, y: item.y });
