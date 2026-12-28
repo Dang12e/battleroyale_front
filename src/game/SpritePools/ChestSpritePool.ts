@@ -1,11 +1,10 @@
-import Phaser from 'phaser';
-
 export class ChestSpritePool {
   private readonly scene: Phaser.Scene;
   private readonly pool: Phaser.GameObjects.Sprite[] = [];
   private readonly textureKey: string;
   private readonly frame?: string | number;
   private readonly parent?: Phaser.GameObjects.Layer;
+  private destroyed = false;
 
   constructor(
     scene: Phaser.Scene,
@@ -24,8 +23,17 @@ export class ChestSpritePool {
     }
   }
 
-  public acquire(x: number, y: number, frame?: string | number): Phaser.GameObjects.Sprite {
-    let chest = this.pool.find((item) => !item.active);
+  public acquire(x: number, y: number, frame?: string | number): Phaser.GameObjects.Sprite | undefined {
+    // 🛡️ Guard: scene đã shutdown hoặc pool đã destroy
+    if (this.destroyed || !this.scene?.sys?.isActive()) {
+      console.warn('[ChestSpritePool] acquire() called after scene shutdown');
+      return undefined;
+    }
+
+    // 🛡️ Chỉ tái sử dụng sprite còn thuộc scene hiện tại (loại sprite zombie)
+    let chest = this.pool.find(
+      (item) => !item.active && item.scene === this.scene
+    );
 
     if (!chest) {
       chest = this.createSprite();
@@ -41,15 +49,23 @@ export class ChestSpritePool {
     return chest;
   }
 
-  /**
-   * Nhả sprite rương về pool
-   */
   public release(chest: Phaser.GameObjects.Sprite): void {
+    if (!chest || !chest.scene) return; // sprite đã chết → no-op
     chest.stop();
     chest.removeAllListeners();
     chest.disableInteractive();
     chest.setActive(false);
     chest.setVisible(false);
+  }
+
+  /** Gọi khi scene shutdown để dọn pool */
+  public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    for (const sprite of this.pool) {
+      sprite?.destroy();
+    }
+    this.pool.length = 0;
   }
 
   private createSprite(): Phaser.GameObjects.Sprite {
