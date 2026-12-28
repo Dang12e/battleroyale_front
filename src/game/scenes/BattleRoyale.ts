@@ -43,6 +43,7 @@ import { GameStateListener } from "../gamestatelistener/GameStateListener";
 import { KillAliveDisplay } from "../ui/KillAliveDisplay/KillAliveDisplay";
 import { KillAliveController } from "../ui/KillAliveDisplay/KillAliveDisplayController";
 import { SafeZonePointerController } from "../ui/safeZonePointer/SafeZonePoinerController";
+import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 
 
 export class BattleRoyale extends Scene {
@@ -87,7 +88,7 @@ export class BattleRoyale extends Scene {
   create(data: GameSceneData) {
    
     
-    
+    DataEventEmitter.reset();
     this.gamelayers=new GameLayers(this,'UI',{zoom:3});
     if (!data?.room) {
       throw new Error("[BattleRoyale] A joined room must be passed from LobbyScene.");
@@ -313,7 +314,7 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
 
 
 
-    
+
     
   }
   
