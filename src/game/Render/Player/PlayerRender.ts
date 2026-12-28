@@ -52,10 +52,7 @@ export class PlayerRenderer{
                     player.flashDamage();
                 }
                 previousHp = hp;
-                if (isLocalPlayer) {
-                    const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
-                    DataEventEmitter.emiiter.emit("hp:change", hp, maxHp);
-                }
+                
             });
 
             if (!isLocalPlayer) {
@@ -65,13 +62,8 @@ export class PlayerRenderer{
             this.localPlayer = player;
             this.clientPredict.init(playerState);
             this.gameLayers.followPlayer(player);
-            callbacks.listen(playerState, "modifiers", () => {
-                const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
-                DataEventEmitter.emiiter.emit("hp:change", playerState.hp, maxHp);
-            });
-            callbacks.listen(playerState, "stamina", (stamina: number) => {
-                DataEventEmitter.emiiter.emit("stamina:change", stamina, 100);
-            });
+            
+            
         });
 
         callbacks.onRemove("players", (playerState) => {
@@ -121,10 +113,11 @@ export class PlayerRenderer{
     private handleAnimation(p:PlayerState,player:Player)
     {
         const statecode=p.state;
+        const repeat =(statecode==StateCode.useItem||statecode==StateCode.dash)?0:-1;
         const stateAnimKey=this.animationKeys[statecode] ?? "";
         const itemCode=p.itemcode;
         const itemKey= (statecode===StateCode.death||itemCode==-1||itemCode==ItemCode.none)? '':ItemLogicRegistery.getItemLogic(itemCode).animKey;
-        player.playAnim(stateAnimKey+itemKey,p.stateTimer);
+        player.playAnim(stateAnimKey+itemKey,p.stateTimer,repeat);
         //console.log(`statecode: ${statecode}, itemCode: ${itemCode}, animKey: ${stateAnimKey+itemKey}`);
     }
     private handleMovement(p:PlayerState,player:Player,predict:Predict)
