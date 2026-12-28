@@ -1,5 +1,5 @@
-import { Callbacks, Predict, Room } from "@colyseus/sdk";
-import { Events, Scene, Scenes } from "phaser";
+import { Predict, Room } from "@colyseus/sdk";
+import { Scene, Scenes } from "phaser";
 import { ClientPrediction } from "../ClientPrediction/ClientPrediction";
 import { AnimRegistry } from "../Animation/AnimRegistery";
 import { InputHandler } from "../input/InputHandler";
@@ -26,12 +26,10 @@ import { LoadingOverlay } from "../ui/LoadingOverlay";
 
 
 
-import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 import { GameSceneData } from "./LobbyScene";
 import { VignetteController } from "../ui/damagevignette/VignetteController";
 import { DropListController } from "../ui/droplist/DropListController";
 import { EliminationNotification } from "../ui/eliminationNotification/EliminationNotificationController";
-import { EliminationNotificationText } from "../ui/eliminationNotification/EliminationNotificationText";
 import { ItemProgressBarController } from "../ui/itemprogressBar/ItemProgressBarController";
 import { HealthAleartController } from "../ui/lowhealthAleart/HealAleartController";
 import { ResultController } from "../ui/resultOverlay/ResultController";
@@ -42,6 +40,8 @@ import { ItemProgressBar } from "../ui/itemprogressBar/ItemUseProgressBar";
 import { LowHealthAlert } from "../ui/lowhealthAleart/LowHealthAleart";
 import { ResultOverlay } from "../ui/resultOverlay/ResultOverlay";
 import { GameStateListener } from "../gamestatelistener/GameStateListener";
+import { KillAliveDisplay } from "../ui/KillAliveDisplay/KillAliveDisplay";
+import { KillAliveController } from "../ui/KillAliveDisplay/KillAliveDisplayController";
 
 
 export class BattleRoyale extends Scene {
@@ -76,6 +76,7 @@ export class BattleRoyale extends Scene {
   private toast!:ToastController;
   private hotbarUI!:HotbarUI;
   private gameStateListener:GameStateListener;
+  private killAliveController:KillAliveController;
   
   constructor() {
     super("BattleRoyale");
@@ -224,6 +225,15 @@ this.droplistUI = new DropListUI({
 this.droplistUI.init();
 this.droplistController = new DropListController(this.droplistUI, this.gridData, this.hotBarData, room, this);
     this.gameStateListener=new GameStateListener(room,this.loadingOverlay);
+    const display = new KillAliveDisplay(this, {
+            width: 240,
+            height: 92,
+            padding: 16,
+            anchor: 'top-left',
+            layer: this.gamelayers.getUiRoot(),
+        });
+
+        this.killAliveController = new KillAliveController(display, this.room);
    
     room.send("ready");
     if (room.state.gamestate === GameStateCode.WAITING_CLIENT) {
@@ -267,6 +277,7 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.lowhealthAleart.update(delta);
     this.itemprogressController.update(delta,this.playerRenderer.getLocalPlayer());
     this.gameStateListener.update();
+    this.killAliveController.update();
     
   }
   
