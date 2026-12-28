@@ -229,7 +229,7 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
             width: 240,
             height: 92,
             padding: 16,
-            anchor: 'top-left',
+            anchor: 'bottom-right',
             layer: this.gamelayers.getUiRoot(),
         });
 
