@@ -37,19 +37,16 @@ export class Player extends GameObjects.Container {
     this.add([this.sprite, this.nameTag]);
     scene.add.existing(this);
 
-    // Replay one-shot animations when they finish so they never
-    // sit on their last frame while the state is still active.
     this.onAnimCompleteBound = (anim) => {
-  if (this.currentRepeat !== 0) return;
-  if (anim.key !== this.currentAnim) return;
-  // về idle thay vì replay
-  this.currentAnim = this.texturePrefix + 'idle_';
-  this.currentRepeat = -1;
-  this.sprite.play({ key: this.currentAnim, repeat: -1 });
-}
-// Xoá:
+      if (this.currentRepeat !== 0) return;
+      if (anim.key !== this.currentAnim) return;
+      if (anim.key === this.texturePrefix + 'death_') return;
 
-// và xoá luôn destroy: this.sprite.off(...)
+      this.currentAnim = this.texturePrefix + 'idle_';
+      this.currentRepeat = -1;
+      this.sprite.play({ key: this.currentAnim, repeat: -1 });
+    };
+    this.sprite.on('animationcomplete', this.onAnimCompleteBound);
 }
 
   /**
@@ -66,10 +63,11 @@ export class Player extends GameObjects.Container {
     this.currentRepeat = repeat;
     this.sprite.stop();
     this.sprite.play({ key: anim, repeat:repeat});
-    if(repeat!=0) return;
-    this.sprite.anims.timeScale = this.sprite.anims.duration > 0
-  ? this.sprite.anims.duration / (_timer*1000)
-  : 1;
+    this.sprite.anims.timeScale = 1;
+    if (repeat !== 0 || !Number.isFinite(_timer) || _timer <= 0) return;
+    if (this.sprite.anims.duration > 0) {
+      this.sprite.anims.timeScale = this.sprite.anims.duration / (_timer * 1000);
+    }
   }
 
   public flashDamage(): void {
