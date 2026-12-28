@@ -1,5 +1,5 @@
 import { GameObjects, Scene } from "phaser";
-import { Room } from "@colyseus/sdk";
+import { Callbacks, Room } from "@colyseus/sdk";
 import { SafeZonePointer } from "./SafeZonePointer";
 import { MyRoomState } from "../../../schemas/MyRoomState";
 import { PlayerState } from "../../../schemas/PlayerState";
@@ -19,7 +19,7 @@ export interface SafeZonePointerControllerConfig {
 export class SafeZonePointerController {
     private readonly scene: Scene;
     private readonly room: Room<MyRoomState>;
-    private readonly player: PlayerState;
+    private  player: PlayerState;
 
     private readonly pointer: SafeZonePointer;
 
@@ -29,16 +29,12 @@ export class SafeZonePointerController {
         this.scene = config.scene;
         this.room = config.room;
 
-        // Resolve local player once.
-        const player = this.room.state.players.find(
-            p => p.sessionId === this.room.sessionId
-        );
+        const callback=Callbacks.get(config.room);
+        callback.onAdd("players",(p)=>{
+            if(p.sessionId!=this.room.sessionId) return;
+            this.player=p;
+        })
 
-        if (!player) {
-            throw new Error("Local player not found in room state.");
-        }
-
-        this.player = player;
 
         this.pointer = new SafeZonePointer({
             scene: config.scene,
@@ -50,7 +46,7 @@ export class SafeZonePointerController {
             alpha: config.alpha
         });
 
-        this.scene.events.on("update", this.update, this);
+   
         this.scene.events.once("shutdown", this.destroy, this);
     }
 
@@ -58,7 +54,7 @@ export class SafeZonePointerController {
         if (this.destroyed) return;
 
         const safeZone = this.room.state.safeZone;
-
+        if(!this.player) return;
         // Pass current player and safe zone data to pointer.
         this.pointer.setPlayerPosition(
             this.player.x,
@@ -86,7 +82,7 @@ export class SafeZonePointerController {
 
         this.destroyed = true;
 
-        this.scene.events.off("update", this.update, this);
+
         this.scene.events.off("shutdown", this.destroy, this);
 
         this.pointer.destroy();
