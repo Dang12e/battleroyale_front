@@ -47,6 +47,9 @@ export class Player extends GameObjects.Container {
   this.currentRepeat = -1;
   this.sprite.play({ key: this.currentAnim, repeat: -1 });
 }
+// Xoá:
+this.sprite.on('animationcomplete', this.onAnimCompleteBound);
+// và xoá luôn destroy: this.sprite.off(...)
 }
 
   /**
@@ -62,7 +65,7 @@ export class Player extends GameObjects.Container {
     this.currentAnim = anim;
     this.currentRepeat = repeat;
     this.sprite.stop();
-    this.sprite.play({ key: anim, repeat:repeat,duration:_timer });
+    this.sprite.play({ key: anim, repeat:repeat});
     this.sprite.anims.timeScale = this.sprite.anims.duration > 0
   ? this.sprite.anims.duration / (_timer*1000)
   : 1;
