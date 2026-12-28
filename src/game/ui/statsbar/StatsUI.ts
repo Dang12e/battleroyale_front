@@ -1,6 +1,4 @@
-import { GameObjects, Scene,Math as PhaserMath } from "phaser";
-import { DataEventEmitter } from "../eventEmitter/EventEmiter";
-
+import { GameObjects, Scene, Math as PhaserMath } from "phaser";
 
 export interface StatusBarsUIOptions {
   scene: Scene;
@@ -71,17 +69,6 @@ export class StatusBarsUI extends GameObjects.Container {
 
     this.redrawHp();
     this.redrawStamina();
-  }
-  public init()
-  {
-    DataEventEmitter.emiiter.on("hp:change",(hp:number,maxHp:number)=>
-    {
-      this.setHp(hp,maxHp);
-    })
-    DataEventEmitter.emiiter.on("stamina:change",(value:number,maxValue:number)=>
-    {
-        this.setStamina(value,maxValue);
-    })
   }
 
   public setHp(hp: number, maxHp = this.maxHp): void {

@@ -1,21 +1,19 @@
-import { GameObjects, Scale, Scene, Scenes, Time } from "phaser";
+import { GameObjects, Scene } from "phaser";
 
 
-type Player = {
-  username: string;
-  avatar: string;
-  ready: boolean;
-};
-
-export default class LobbyScene extends Scene {
-  
+export class LobbyScenet extends Scene {
+  private hud?: GameObjects.DOMElement;
+  private readonly margin = 16;
 
   constructor() {
-    super("LobbyScenet");
+    super({ key: 'LobbyScenet' });
+  }
+
+  preload(): void {
+    this.load.html('lobby', '/assets/ui/lobby.html');
   }
 
   create(): void {
-    
+    // Trường hợp A: dùng HTML đã preload trong cache
   }
-
 }

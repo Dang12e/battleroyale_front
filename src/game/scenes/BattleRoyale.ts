@@ -1,5 +1,5 @@
 import { Callbacks, Predict, Room } from "@colyseus/sdk";
-import { Events, Scene } from "phaser";
+import { Events, Scene, Scenes } from "phaser";
 import { ClientPrediction } from "../ClientPrediction/ClientPrediction";
 import { AnimRegistry } from "../Animation/AnimRegistery";
 import { InputHandler } from "../input/InputHandler";
@@ -8,8 +8,8 @@ import { ItemRenderer } from "../Render/Items/ItemRenderer";
 import { PlayerRenderer } from "../Render/Player/PlayerRender";
 import { ChestSpritePool } from "../SpritePools/ChestSpritePool";
 import { MyRoomState } from "../../schemas/MyRoomState";
-import { StatusBarsUI } from "../ui/StatsUI";
-import { DropListUI } from "../ui/DropList";
+import { StatusBarsUI } from "../ui/statsbar/StatsUI";
+import { DropListUI } from "../ui/droplist/DropList";
 import { HotbarData } from "../gamedata/HotbarData";
 import { HotbarUI } from "../ui/HotbarUI";
 import { DragController } from "../ui/DragController";
@@ -23,14 +23,25 @@ import { CollisionGrid, TiledMapJson } from "../mapCollisionLoader/CollisionGrid
 import { SafeZoneView } from "../entities/SafeZoneView";
 import { GameStateCode } from "../../schemas/MyRoomState";
 import { LoadingOverlay } from "../ui/LoadingOverlay";
-import { EliminationEffect } from "../ui/EliminationEffect";
-import { MatchHudAlerts } from "../ui/MatchHudAlerts";
-import { DamageAlert } from "../ui/DamageAlert";
-import { CombatScreenEffects } from "../ui/CombatScreenEffects";
-import { WinnerBanner } from "../ui/WinnerBanner";
-import { ItemUseProgressBar } from "../ui/ItemUseProgressBar";
-import type { GameSceneData, LobbySceneData } from "./LobbyScene";
+
+
+
 import { DataEventEmitter } from "../eventEmitter/EventEmiter";
+import { GameSceneData } from "./LobbyScene";
+import { VignetteController } from "../ui/damagevignette/VignetteController";
+import { DropListController } from "../ui/droplist/DropListController";
+import { EliminationNotification } from "../ui/eliminationNotification/EliminationNotificationController";
+import { EliminationNotificationText } from "../ui/eliminationNotification/EliminationNotificationText";
+import { ItemProgressBarController } from "../ui/itemprogressBar/ItemProgressBarController";
+import { HealthAleartController } from "../ui/lowhealthAleart/HealAleartController";
+import { ResultController } from "../ui/resultOverlay/ResultController";
+import { StatsBarController } from "../ui/statsbar/StatsBarController";
+import { ToastController } from "../ui/toastMessage/ToastMessageController";
+import { ScreenVignette } from "../ui/damagevignette/ScreenVignette";
+import { ItemProgressBar } from "../ui/itemprogressBar/ItemUseProgressBar";
+import { LowHealthAlert } from "../ui/lowhealthAleart/LowHealthAleart";
+import { ResultOverlay } from "../ui/resultOverlay/ResultOverlay";
+import { GameStateListener } from "../gamestatelistener/GameStateListener";
 
 
 export class BattleRoyale extends Scene {
@@ -42,41 +53,39 @@ export class BattleRoyale extends Scene {
   private itemrenderer!:ItemRenderer;
   private playerRenderer!:PlayerRenderer;
   private room!:Room<MyRoomState>;
-  private statsUI!:StatusBarsUI;
-  private droplistUI!:DropListUI;
-  private hotbarUI!:HotbarUI;
   private dragController!:DragController;
   private vfxRenderer!:ExplosionVfxPool;
 
   private stateMachine!:StateMachine;
   private hotBarData!:HotbarData;
   private gamelayers:GameLayers;
-
+  private gridData!:GridData;
+  private collisionGrid!:CollisionGrid;
   private tilemapLoader!:TileMapLoader;
   private hoverTargetUI?:HoverTargetUI;
   private safezoneView!:SafeZoneView;
   private loadingOverlay!: LoadingOverlay;
-  public eliminationEffect!: EliminationEffect;
-  public matchHudAlerts!: MatchHudAlerts;
-  public damageAlert!: DamageAlert;
-  public combatEffects!: CombatScreenEffects;
-  public winnerBanner!: WinnerBanner;
-  public itemUseBar!: ItemUseProgressBar;
-  private isMatchEnded = false;
-  private isReturningToLobby = false;
-  private returnLobbyTimer?: number;
-  private roomStateChangeHandler?: (state: MyRoomState) => void;
+  private vignette!:VignetteController;
+  private droplistUI!:DropListUI;
+  private droplistController!:DropListController;
+  private elimNotifyController!:EliminationNotification;
+  private itemprogressController!:ItemProgressBarController;
+  private lowhealthAleart!:HealthAleartController;
+  private resultOverlayController:ResultController;
+  private statsbar!:StatsBarController;
+  private toast!:ToastController;
+  private hotbarUI!:HotbarUI;
+  private gameStateListener:GameStateListener;
   
   constructor() {
     super("BattleRoyale");
   }
 
   create(data: GameSceneData) {
-    DataEventEmitter.reset();
-    this.isMatchEnded = false;
-    this.isReturningToLobby = false;
+   
     
-    this.input.enabled = true;
+    
+    this.gamelayers=new GameLayers(this,'UI',{zoom:3});
     if (!data?.room) {
       throw new Error("[BattleRoyale] A joined room must be passed from LobbyScene.");
     }
@@ -88,36 +97,34 @@ export class BattleRoyale extends Scene {
       frameRate: 25,
       repeat: 0,
     };
-    this.anims.create(animConfig);
     
+    this.anims.create(animConfig);
+    const cachedMap = this.cache.tilemap.get('map') as { data?: TiledMapJson } | undefined;
+  const tilemapJson = cachedMap?.data;
 
+  if (!tilemapJson) {
+    throw new Error('Tilemap "map" chưa được load hoặc không có data');
+  }
 
-    this.gamelayers=new GameLayers(this,'UI',{zoom:3});
+  this.collisionGrid = new CollisionGrid(tilemapJson, 'collision');
+    this.elimNotifyController=new EliminationNotification(this,room);
+    this.itemprogressController=new ItemProgressBarController(new ItemProgressBar({scene:this,layer:this.gamelayers.getWorldRoot()
+
+    }),room)
+    this.lowhealthAleart=new HealthAleartController(new LowHealthAlert(this,this.gamelayers.getUiRoot()),room,20);
+    this.resultOverlayController=new ResultController(new ResultOverlay(document.body),room,this);
+    this.statsbar=new StatsBarController(new StatusBarsUI({scene:this,parent:this.gamelayers.getUiRoot()}),room);
+    this.toast=new ToastController(this,{room:room});
+    this.gridData=new GridData({room:room,collision:this.collisionGrid.grid,height:50,width:50,cellSize:16});
+    
+    this.vignette=new VignetteController(new ScreenVignette(this,{layer:this.gamelayers.getUiRoot()}),room);
+    
     this.loadingOverlay = new LoadingOverlay(this, this.gamelayers.getUiRoot());
-    this.eliminationEffect = new EliminationEffect(this, {
-      room,
-      parent: this.gamelayers.getUiRoot(),
-    });
-    this.matchHudAlerts = new MatchHudAlerts(this, {
-      room,
-      parent: this.gamelayers.getUiRoot(),
-    });
-    this.damageAlert = new DamageAlert(this, {
-      room,
-      parent: this.gamelayers.getUiRoot(),
-    });
-    this.combatEffects = new CombatScreenEffects(this, {
-      room,
-      parent: this.gamelayers.getUiRoot(),
-    });
-    this.winnerBanner = new WinnerBanner(this, {
-      room,
-      onMatchEnded: () => this.stopCurrentMatchState(),
-      onReturnLobby: () => this.returnToLobby(),
-    });
+    
+    
     this.loadingOverlay.show("Preparing match...", "Binding room state...");
-    this.roomStateChangeHandler = (state) => this.handleGameState(state.gamestate);
-    room.onStateChange(this.roomStateChangeHandler);
+    
+    
     this.handleGameState(room.state.gamestate);
     this.tilemapLoader=new TileMapLoader(this,this.gamelayers.getWorldRoot());
     this.tilemapLoader.init('map','terrain-img','sunny_side');
@@ -125,23 +132,20 @@ export class BattleRoyale extends Scene {
     this.hotBarData=new HotbarData(room);
     this.hotBarData.init();
    
-    const hotbarWidth=64*5+8*4;
-    this.hotbarUI=new HotbarUI({
-      scene:this,
-      bgKey:'slot',
-      iconEmptyKey:'none',
-      parent:this.gamelayers.getUiRoot(),
-      x:(this.scale.width-hotbarWidth)/2,
-      y:this.scale.height-72
-    });
-    this.hotbarUI.init();
-    this.statsUI=new StatusBarsUI({
-      scene:this,
-      parent:this.gamelayers.getUiRoot(),
-      x:16,
-      y:16
-    });
-    this.statsUI.init();
+    
+const slotSize = 64;
+const gap = 8;
+
+this.hotbarUI = new HotbarUI({
+  scene: this,
+  iconEmptyKey: "none",
+  bgKey: "slot",
+  parent: this.gamelayers.getUiRoot(),
+  slotSize,
+  gap,
+});
+this.hotbarUI.init(); // nếu class của bạn có hàm init()
+    
     const tilemapCacheEntry = this.cache.tilemap.get("map") as { data?: TiledMapJson } | undefined;
     const mapJson = tilemapCacheEntry?.data;
     if (!mapJson) {
@@ -168,6 +172,7 @@ export class BattleRoyale extends Scene {
     this.gamelayers.getUiRoot(),1000
       
     );
+    
     this.dragController=new DragController(this,room,this.gamelayers.getUiRoot());
     this.dragController.init();
     
@@ -205,31 +210,30 @@ export class BattleRoyale extends Scene {
       this.map.cellSize * 5 * Math.SQRT2,
       this.gamelayers.getWorldRoot()
     );
-    this.droplistUI=new DropListUI({
-      scene:this,
-      room,
-      bgKey:'none',
-      iconEmptyKey:'none',
-      gridData:this.map,
-      parent:this.gamelayers.getUiRoot(),
-      x:this.scale.width-196,
-      y:16
-    });
-    this.droplistUI.init();
+    
 
-    this.itemUseBar = new ItemUseProgressBar(this, {
-      room,
-      worldCamera: this.gamelayers.getWorldCamera(),
-      parent: this.gamelayers.getUiRoot(),
-      clientPredict: this.clientPredict,
-    });
+    
     this.InputHandler=new InputHandler(this,room,this.clientPredict.getRoomInput(),this.predict);
     this.InputHandler.init();
-    this.events.once("shutdown", this.cleanupRoomStateListener, this);
+this.droplistUI = new DropListUI({
+  scene: this,
+  parent: this.gamelayers.getUiRoot(),
+  bgKey: "none",
+  iconEmptyKey: "",
+});
+this.droplistUI.init();
+this.droplistController = new DropListController(this.droplistUI, this.gridData, this.hotBarData, room, this);
+    this.gameStateListener=new GameStateListener(room,this.loadingOverlay);
+   
     room.send("ready");
     if (room.state.gamestate === GameStateCode.WAITING_CLIENT) {
       this.loadingOverlay.show("Waiting for players...", "All clients are preparing the match.");
     }
+    this.events.once(Scenes.Events.SHUTDOWN,()=>
+    {
+      this.room.leave();
+    })
+    
   }
 
   private handleGameState(gameState: number): void {
@@ -243,104 +247,29 @@ export class BattleRoyale extends Scene {
 
   }
 
-  private stopCurrentMatchState(): void {
-    if (this.isMatchEnded) return;
-    this.isMatchEnded = true;
-    this.input.enabled = false;
-    if (this.input.keyboard) {
-      this.input.keyboard.enabled = false;
-    }
-  }
+  
 
-  private returnToLobby(): void {
-    if (this.isReturningToLobby) return;
-    this.isReturningToLobby = true;
-
-    const activeRoom = this.room;
-    const shrinkMs = 380;
-    const canvas = this.game.canvas;
-
-    // Pha 1: Thu hình tròn (iris close) màn hình game về tâm + làm mờ hộp Winner
-    this.winnerBanner?.playExitShrink(220);
-    if (canvas) {
-      canvas.style.transition = "none";
-      canvas.style.transformOrigin = "center center";
-      canvas.style.clipPath = "circle(75% at 50% 50%)";
-      canvas.style.transform = "scale(1)";
-      canvas.style.willChange = "clip-path, transform";
-      void canvas.offsetWidth;
-      canvas.style.transition = `clip-path ${shrinkMs}ms cubic-bezier(0.45, 0, 0.2, 1), transform ${shrinkMs}ms cubic-bezier(0.45, 0, 0.2, 1)`;
-      canvas.style.clipPath = "circle(0% at 50% 50%)";
-      canvas.style.transform = "scale(0.92)";
-    }
-
-    // Pha 2: Chuyển sang LobbyScene để mở vòng tròn (iris open) ra màn hình Lobby
-    this.returnLobbyTimer = window.setTimeout(() => {
-      this.returnLobbyTimer = undefined;
-      this.input.enabled = true;
-      if (this.input.keyboard) {
-        this.input.keyboard.enabled = true;
-      }
-      this.winnerBanner?.destroy();
-      if (activeRoom) {
-        void activeRoom.leave(true);
-      }
-      this.scene.start("LobbyScene", { animateEnter: true } satisfies LobbySceneData);
-    }, shrinkMs);
-  }
-
-  private resetCanvasTransitionStyle(): void {
-    const canvas = this.game.canvas;
-    if (!canvas) return;
-    canvas.style.transition = "";
-    canvas.style.clipPath = "";
-    canvas.style.transform = "";
-    canvas.style.opacity = "";
-    canvas.style.borderRadius = "";
-    canvas.style.boxShadow = "";
-    canvas.style.transformOrigin = "";
-    canvas.style.willChange = "";
-  }
-
-  private cleanupRoomStateListener(): void {
-    if (this.returnLobbyTimer !== undefined) {
-      window.clearTimeout(this.returnLobbyTimer);
-      this.returnLobbyTimer = undefined;
-    }
-    if (!this.isReturningToLobby) {
-      this.resetCanvasTransitionStyle();
-    }
-    if (this.roomStateChangeHandler) {
-      this.room.onStateChange.remove(this.roomStateChangeHandler);
-      this.roomStateChangeHandler = undefined;
-    }
-    this.input.enabled = true;
-    if (this.input.keyboard) {
-      this.input.keyboard.enabled = true;
-    }
-  }
+  
+  
   
   update(_time: number, delta: number): void {
-    if (this.isMatchEnded) {
-      // Vẫn đồng bộ state cuối & render animation (giữ death_ anim chạy hết 9 frame) nhưng khóa toàn bộ input/gameplay
-      this.predict.tick(_time);
-      this.playerRenderer.update();
-      this.vfxRenderer?.update(_time);
-      this.itemUseBar?.hideImmediate();
-      return;
-    }
+
+     
     
+    this.playerRenderer.update();
+    this.vfxRenderer?.update(_time);
     this.InputHandler.update(_time,delta);
     this.playerRenderer.update();
     this.hoverTargetUI?.update();
-    this.droplistUI?.update(_time,delta);
     this.vfxRenderer?.update(_time);
     this.safezoneView.update(_time);
-    this.damageAlert?.update(delta);
-    this.combatEffects?.update(delta);
-    this.itemUseBar?.update(delta);
-
+    this.droplistController.update();
+    this.lowhealthAleart.update(delta);
+    this.itemprogressController.update(delta,this.playerRenderer.getLocalPlayer());
+    this.gameStateListener.update();
+    
   }
+  
 
   
 }

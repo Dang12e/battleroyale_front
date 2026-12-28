@@ -1,7 +1,7 @@
 import { Scene } from "phaser";
 import { clearAllAction, PlayerInput, PlayerInputType } from "../../schemas/PlayerInput";
 import { PlayerState } from "../../schemas/PlayerState";
-import { InputHandle, Predict, Room } from "@colyseus/sdk";
+import { Callbacks, InputHandle, Predict, Room } from "@colyseus/sdk";
 import { KeyboardInput } from "./Keyboard/KeyboardInput";
 import { InputModule } from "./InputModle";
 import { GameStateCode, MyRoomState } from "../../schemas/MyRoomState";
@@ -25,8 +25,9 @@ export class InputHandler{
     public init()
     {
        this.inputModules.push(new KeyboardInput(this.scene,this.lastestInput,this.room));
-       this.room.onStateChange((state)=>{
-        if(state.gamestate==GameStateCode.PLAYING)
+       const callback=Callbacks.get(this.room);
+       callback.listen(this.room.state,'gamestate',(cur,prv)=>{
+        if(cur==GameStateCode.PLAYING)
         {
             this.active=true;
         }
@@ -50,6 +51,7 @@ export class InputHandler{
         const frame=this.predict.tick(_time);
         for(let i=0;i<frame;i++)
         {
+           
             this.inputModules.forEach((m)=>{
                m.update();
             });

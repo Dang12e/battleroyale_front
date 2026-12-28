@@ -12,7 +12,7 @@ import { BattleRoyale } from './scenes/BattleRoyale';
 import { AtlasTestScene } from './scenes/AtlasTestScene';
 import { LobbyScene } from './scenes/LobbyScene';
 
-import LobbyScenet from './scenes/LobbyScenet';
+
 
 
 
@@ -41,7 +41,6 @@ const config: Types.Core.GameConfig = {
         createContainer: true
     },
   scene: [
-    LobbyScenet,
     Boot,
     Preloader,
     LobbyScene,

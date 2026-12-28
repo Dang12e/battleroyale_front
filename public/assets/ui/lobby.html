@@ -24,14 +24,14 @@
     <section class="auth-panel" id="auth-panel">
       <form id="login-form" class="login-form">
         <label>
-          <span>USERNAME</span>
-          <input id="username" name="username" type="text" placeholder="Enter username" autocomplete="username" maxlength="20" required>
+          <span>EMAIL</span>
+          <input id="email" name="email" type="email" placeholder="Enter email" autocomplete="email" required>
         </label>
         <label>
           <span>PASSWORD</span>
           <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
         </label>
-        <button class="button button-primary" type="submit">LOG IN <span>→</span></button>
+        <button id="login-button" class="button button-primary" type="submit">LOG IN <span>→</span></button>
       </form>
 
       <div id="user-session" class="user-session" hidden>
@@ -61,7 +61,6 @@
         </div>
         <div class="queue-clock" id="queue-clock">00:00</div>
       </div>
-      <div class="player-list" id="player-list"></div>
       <div class="queue-footer">
         <span id="queue-status">Searching for players</span>
         <button id="cancel-button" class="button button-cancel" type="button">CANCEL</button>
@@ -73,4 +72,20 @@
       <span>● SERVER STATUS: ONLINE</span>
     </footer>
   </main>
+</div>
+
+
+
+<div id="error-alert" class="px-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-message" hidden>
+  <div class="px-alert-modal" role="alert">
+    <div class="px-alert-header">
+      <span class="px-alert-icon" aria-hidden="true">!</span>
+      <h3 id="alert-title" class="px-alert-title">Lỗi</h3>
+      <button type="button" class="px-alert-close" id="alert-close" aria-label="Đóng thông báo">×</button>
+    </div>
+    <p id="alert-message" class="px-alert-message">Đã xảy ra lỗi.</p>
+    <div class="px-alert-actions">
+      <button type="button" class="button px-alert-ok" id="alert-ok">ĐÃ HIỂU</button>
+    </div>
+  </div>
 </div>

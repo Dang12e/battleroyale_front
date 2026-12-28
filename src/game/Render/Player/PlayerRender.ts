@@ -34,24 +34,37 @@ export class PlayerRenderer{
         }
     }
 
+    public getLocalPlayer(): Player | undefined {
+        return this.localPlayer;
+    }
+
     private bindRoomState(): void {
         const callbacks = Callbacks.get(this.room);
         callbacks.onAdd("players", (playerState) => {
-            const player = new Player("goblin_", this.scene, playerState.x, playerState.y);
+            const isLocalPlayer = playerState.sessionId === this.room.sessionId;
+            const nameColor = isLocalPlayer ? '#ffffff' : '#ff4444';
+            const player = new Player("goblin_", this.scene, playerState.x, playerState.y, playerState.name, nameColor);
             this.gameLayers.addToWorld(player);
             this.players.set(playerState.sessionId, player);
+            let previousHp = playerState.hp;
+            callbacks.listen(playerState, "hp", (hp: number) => {
+                if (hp < previousHp) {
+                    player.flashDamage();
+                }
+                previousHp = hp;
+                if (isLocalPlayer) {
+                    const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
+                    DataEventEmitter.emiiter.emit("hp:change", hp, maxHp);
+                }
+            });
 
-            if (playerState.sessionId !== this.room.sessionId) {
+            if (!isLocalPlayer) {
                 return;
             }
 
             this.localPlayer = player;
             this.clientPredict.init(playerState);
             this.gameLayers.followPlayer(player);
-            callbacks.listen(playerState, "hp", (hp: number) => {
-                const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
-                DataEventEmitter.emiiter.emit("hp:change", hp, maxHp);
-            });
             callbacks.listen(playerState, "modifiers", () => {
                 const maxHp = DefaultPlayerStats.stats[StatsEnum.maxHp] + playerState.modifiers[StatsEnum.maxHp];
                 DataEventEmitter.emiiter.emit("hp:change", playerState.hp, maxHp);
