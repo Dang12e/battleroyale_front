@@ -3,7 +3,7 @@ import { schema, t, type SchemaType } from "@colyseus/schema";
 export const ItemState = schema({
 
   itemId:t.string(),
-  itemTypeId:t.string(),
+  code:t.number(),
   category:t.string(),
   durability:t.number(),
   
@@ -14,7 +14,7 @@ export type ItemState = SchemaType<typeof ItemState>;
 
 export const nullItemState=new ItemState({
   itemId:"none",
-  itemTypeId:"none",
+  code:-1,
   category:"none",
   durability:0,
   x:-12,

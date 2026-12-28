@@ -1,0 +1,178 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+.result-overlay-host {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  font-family: 'VT323', monospace;
+  image-rendering: pixelated;
+  pointer-events: none; /* Không chặn canvas/nhân vật khi chưa hiện */
+}
+
+.result-overlay-host.is-hidden {
+  display: none;
+}
+
+/* Vignette nhẹ để chữ nổi mà vẫn thấy rõ hoạt ảnh death */
+.ro-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end; /* Đẩy thẻ xuống đáy, chừa trung tâm cho nhân vật */
+  align-items: center;
+  padding: 20px 16px 36px;
+  background:
+    radial-gradient(circle at 50% 45%, transparent 32%, rgba(7, 16, 31, 0.58) 100%);
+  pointer-events: none;
+}
+
+/* Flash đỏ/trắng thoáng qua lúc vừa kết thúc */
+.ro-backdrop::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgba(255, 70, 95, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  animation: ro-impact-flash 0.45s steps(3) forwards;
+}
+
+.result-overlay-host:not(.is-eliminated) .ro-backdrop::after {
+  background: rgba(224, 244, 255, 0.24);
+}
+
+/* Banner kết quả gọn kiểu arcade/HUD */
+.ro-card {
+  position: relative;
+  width: min(520px, 94vw);
+  padding: 14px 22px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    "title action"
+    "reason action";
+  align-items: center;
+  gap: 2px 20px;
+  color: #f0f9ff;
+  background: rgba(13, 27, 48, 0.84);
+  backdrop-filter: blur(2px);
+  border-top: 3px solid #dff4ff;
+  border-bottom: 3px solid #dff4ff;
+  box-shadow:
+    0 4px 0 0 #07101f,
+    0 -4px 0 0 #07101f,
+    inset 0 2px 0 0 rgba(168, 224, 255, 0.35);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(28px);
+  animation: ro-slide-in 0.32s steps(5) 0.55s forwards; /* Chờ ~0.55s cho death anim */
+}
+
+/* Viền nhấn theo trạng thái */
+.result-overlay-host.is-eliminated .ro-card,
+.ro-card.is-eliminated {
+  border-top-color: #ff8fa3;
+  border-bottom-color: #ff8fa3;
+  background: rgba(34, 12, 20, 0.86);
+  animation:
+    ro-slide-in 0.32s steps(5) 0.55s forwards,
+    ro-shake 0.25s steps(2) 0.87s 1;
+}
+
+.ro-card [data-role='title'] {
+  grid-area: title;
+  margin: 0;
+  font-size: clamp(32px, 5vw, 44px);
+  line-height: 0.95;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffe8a3;
+  text-shadow: 3px 3px 0 #07101f;
+}
+
+.result-overlay-host.is-eliminated .ro-card [data-role='title'],
+.ro-card.is-eliminated [data-role='title'] {
+  color: #ff9aa2;
+  text-shadow: 3px 3px 0 #2b0f18;
+}
+
+.ro-card [data-role='reason'] {
+  grid-area: reason;
+  margin: 4px 0 0;
+  min-height: 20px;
+  font-size: 21px;
+  line-height: 1.15;
+  color: #d6f0ff;
+  text-shadow: 2px 2px 0 #07101f;
+}
+
+.ro-card [data-role='reason']:empty {
+  display: none;
+}
+
+.ro-card [data-action='back-lobby'] {
+  grid-area: action;
+  padding: 9px 18px;
+  font-family: inherit;
+  font-size: 23px;
+  letter-spacing: 1px;
+  color: #0b162a;
+  background: #a8e0ff;
+  border: 3px solid #ffffff;
+  box-shadow:
+    inset 0 -4px 0 0 #5aa9d6,
+    0 4px 0 0 #07101f;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ro-card [data-action='back-lobby']:hover {
+  background: #d4f1ff;
+}
+
+.ro-card [data-action='back-lobby']:active {
+  transform: translateY(3px);
+  box-shadow:
+    inset 0 -2px 0 0 #5aa9d6,
+    0 1px 0 0 #07101f;
+}
+
+.ro-card [data-action='back-lobby']:focus-visible {
+  outline: 2px dashed #ffe8a3;
+  outline-offset: 4px;
+}
+
+@keyframes ro-impact-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes ro-slide-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ro-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+/* Màn hình hẹp: xếp dọc gọn lại */
+@media (max-width: 520px) {
+  .ro-card {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "title"
+      "reason"
+      "action";
+    text-align: center;
+    gap: 8px;
+  }
+  .ro-card [data-action='back-lobby'] {
+    justify-self: center;
+  }
+}
