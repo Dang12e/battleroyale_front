@@ -163,13 +163,14 @@ this.hotbarUI.init(); // nếu class của bạn có hàm init()
       cellSize:mapJson.tilewidth,
       collision:collisionGrid.grid
     })
-    this.itemrenderer=new ItemRenderer(this.map,new ChestSpritePool(
+    const spritepool=new ChestSpritePool(
       this,
       'chest',
       10,
       undefined,
       this.gamelayers.getWorldRoot()
-    ));
+    )
+    this.itemrenderer=new ItemRenderer(this.map,spritepool);
     this.animRegister=new AnimRegistry(this.game);
     this.animRegister.load();
     this.safezoneView=new SafeZoneView(room,this,this.map.width*this.map.cellSize,this.map.height*this.map.cellSize,this.gamelayers.getWorldRoot(),
@@ -248,6 +249,7 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
         size: 12,
         color: 0xffcc33
     });
+    
    
     room.send("ready");
     if (room.state.gamestate === GameStateCode.WAITING_CLIENT) {
@@ -256,6 +258,9 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.events.once(Scenes.Events.SHUTDOWN,()=>
     {
       this.room.leave();
+      this.itemrenderer.destroy();
+      this.gridData.destroy();
+      spritepool.destroy();
     })
     
   }
