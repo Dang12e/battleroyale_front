@@ -113,7 +113,7 @@ export class PlayerRenderer{
     private handleAnimation(p:PlayerState,player:Player)
     {
         const statecode=p.state;
-        const repeat =(statecode==StateCode.useItem||statecode==StateCode.dash||statecode==StateCode.death)?0:-1;
+        const repeat =(statecode===StateCode.useItem||statecode===StateCode.dash||statecode===StateCode.death)?0:-1;
         const stateAnimKey=this.animationKeys[statecode] ?? "";
         const itemCode=p.itemcode;
         const itemKey= (statecode===StateCode.death||itemCode==-1||itemCode==ItemCode.none)? '':ItemLogicRegistery.getItemLogic(itemCode).animKey;
