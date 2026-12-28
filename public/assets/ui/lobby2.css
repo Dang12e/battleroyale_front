@@ -1,105 +1,111 @@
-/* Tùy chọn: nhúng font pixel từ Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+/* =========================================================
+   FROSTFALL — Winter Pixel Theme
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
 
 :root {
-  --bg-night: #0c1624;
-  --bg-deep: #132238;
-  --panel: #1a2d47;
-  --panel-dark: #0f1b2d;
-  --ice: #8be9ff;
-  --ice-bright: #d9f8ff;
-  --ice-shadow: #2c6f8a;
-  --snow: #eef7ff;
-  --muted: #8aa5c2;
-  --pine: #2f8f63;
-  --pine-dark: #1b593c;
-  --danger: #ff4f61;
-  --danger-dark: #9e1f30;
+  --snow-bg: #0a1428;
+  --snow-deep: #060d1c;
+  --night: #0f1f3d;
+  --night-mid: #16294d;
+  --night-light: #1f3a6b;
+  --ice: #8fd4ff;
+  --ice-bright: #c9ecff;
+  --ice-glow: #4aa8ff;
+  --frost: #e8f6ff;
+  --border-ice: #3a7fbf;
+  --pixel-shadow: #04101f;
   --gold: #ffd166;
-  --border: #070d16;
-  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
-  --font-text: 'VT323', 'Courier New', monospace;
+  --gold-bright: #ffe08a;
+  --orange: #ff8c42;
+  --danger: #ff5a6e;
+  --muted: #5a7290;
 }
 
-* {
-  box-sizing: border-box;
-  border-radius: 0 !important;
-}
+/* Reset ẩn cho mọi phần tử [hidden] (tránh bị flex/grid ghi đè) */
+[hidden] { display: none !important; }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: var(--bg-night);
-  color: var(--snow);
-  font-family: var(--font-text);
-  font-size: 20px;
-  image-rendering: pixelated;
-}
-
-/* Nền bầu trời đêm + tuyết rơi pixel */
+/* =========================================================
+   Root + tuyết rơi
+   ========================================================= */
 .lobby-root {
-  position: relative;
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px 16px;
-  overflow: hidden;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
   background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.02) 0px,
-      rgba(255, 255, 255, 0.02) 4px,
-      transparent 4px,
-      transparent 8px
-    ),
-    linear-gradient(180deg, #091220 0%, #10253f 55%, #1d3c5c 100%);
+    radial-gradient(circle at 15% 20%, #1a3a6b 0%, transparent 35%),
+    radial-gradient(circle at 85% 80%, #12305a 0%, transparent 40%),
+    linear-gradient(180deg, #0a1428 0%, #060d1c 100%);
+  font-family: 'Silkscreen', 'Press Start 2P', monospace;
+  color: var(--frost);
+  overflow: hidden;
+  z-index: 9000;
 }
 
 .lobby-overlay {
-  position: fixed;
+  position: absolute;
   inset: 0;
   pointer-events: none;
   background-image:
-    radial-gradient(#eef7ff 2px, transparent 2px),
-    radial-gradient(#8be9ff 2px, transparent 2px);
-  background-size: 96px 96px, 140px 140px;
-  background-position: 0 0, 48px 48px;
-  opacity: 0.45;
-  animation: pixelSnow 14s linear infinite;
+    radial-gradient(circle, #c9ecff 1px, transparent 1.5px),
+    radial-gradient(circle, #8fd4ff 1px, transparent 1.5px),
+    radial-gradient(circle, #ffffff 0.5px, transparent 1px);
+  background-size: 140px 140px, 220px 220px, 90px 90px;
+  background-position: 0 0, 70px 40px, 30px 80px;
+  opacity: 0.65;
+  animation: snowDrift 15s linear infinite;
 }
 
-@keyframes pixelSnow {
-  from { background-position: 0 0, 48px 0; }
-  to { background-position: 0 96px, 48px 140px; }
+@keyframes snowDrift {
+  from { background-position: 0 0, 70px 40px, 30px 80px; }
+  to   { background-position: 140px 140px, 290px 260px, 120px 170px; }
 }
 
-/* Card chính kiểu hộp thoại RPG */
+/* =========================================================
+   Card
+   ========================================================= */
 .lobby-card {
   position: relative;
-  z-index: 1;
-  width: min(560px, 100%);
+  width: min(520px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   padding: 24px;
-  background: var(--panel);
-  border: 4px solid var(--border);
+  background: linear-gradient(180deg, var(--night-mid) 0%, var(--night) 100%);
+  border: 4px solid var(--border-ice);
   box-shadow:
-    inset 0 4px 0 0 #31537a,
-    inset 0 -4px 0 0 var(--panel-dark),
-    inset 4px 0 0 0 #264264,
-    inset -4px 0 0 0 #101e31,
-    8px 8px 0 0 rgba(5, 10, 18, 0.75);
+    0 0 0 4px var(--pixel-shadow),
+    8px 8px 0 4px rgba(4, 16, 31, 0.9),
+    0 0 60px rgba(74, 168, 255, 0.25);
 }
 
-/* Header */
+.lobby-card::-webkit-scrollbar { width: 8px; }
+.lobby-card::-webkit-scrollbar-track { background: var(--snow-deep); }
+.lobby-card::-webkit-scrollbar-thumb {
+  background: var(--border-ice);
+  border: 2px solid var(--pixel-shadow);
+}
+
+.lobby-root.is-open .lobby-card {
+  animation: cardIn 0.4s steps(6) both;
+}
+@keyframes cardIn {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* =========================================================
+   Header / Brand
+   ========================================================= */
 .lobby-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   padding-bottom: 16px;
-  border-bottom: 4px solid var(--panel-dark);
-  margin-bottom: 20px;
-  flex-wrap: wrap;
+  border-bottom: 3px solid var(--border-ice);
 }
 
 .brand {
@@ -107,406 +113,593 @@ html, body {
   align-items: center;
   gap: 12px;
 }
-
+.brand > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  font-size: 26px;
-  background: var(--panel-dark);
-  color: var(--ice);
-  border: 4px solid var(--border);
-  box-shadow: inset 0 3px 0 0 var(--ice-shadow), 3px 3px 0 0 var(--border);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--ice-bright);
+  text-shadow:
+    2px 2px 0 var(--ice-glow),
+    -2px -2px 0 var(--ice-glow),
+    0 0 14px var(--ice-glow);
+  animation: frostPulse 2.4s steps(4) infinite;
+}
+@keyframes frostPulse {
+  0%, 100% { transform: scale(1);   filter: brightness(1); }
+  50%      { transform: scale(1.1); filter: brightness(1.3); }
 }
 
 .eyebrow {
   margin: 0 0 6px;
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  letter-spacing: 1px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 2px;
   color: var(--ice);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
   text-transform: uppercase;
 }
 
-.brand h1 {
+.lobby-header h1 {
   margin: 0;
-  font-family: var(--font-pixel);
-  font-size: 22px;
-  line-height: 1.2;
-  color: var(--snow);
-  text-shadow: 3px 3px 0 var(--border);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  color: var(--frost);
+  text-shadow:
+    2px 2px 0 var(--pixel-shadow),
+    4px 4px 0 #0a1a30;
 }
-
-.brand h1 span {
-  color: var(--ice);
+.lobby-header h1 span {
+  color: var(--ice-bright);
+  text-shadow:
+    2px 2px 0 var(--pixel-shadow),
+    4px 4px 0 #0a1a30,
+    0 0 14px var(--ice-glow);
 }
 
 .season-tag {
+  flex-shrink: 0;
   padding: 6px 10px;
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  background: var(--pine);
-  color: var(--snow);
-  border: 3px solid var(--border);
-  box-shadow: inset 0 -3px 0 0 var(--pine-dark), 3px 3px 0 0 var(--border);
+  background: linear-gradient(180deg, var(--orange) 0%, var(--danger) 100%);
+  color: var(--pixel-shadow);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  border: 3px solid var(--pixel-shadow);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+  animation: tagPulse 2s steps(2) infinite;
+  white-space: nowrap;
+}
+@keyframes tagPulse {
+  50% {
+    box-shadow:
+      3px 3px 0 var(--pixel-shadow),
+      0 0 18px var(--orange);
+  }
 }
 
-/* Welcome */
+/* =========================================================
+   Welcome
+   ========================================================= */
 .welcome {
+  margin: 16px 0;
   text-align: center;
-  margin-bottom: 20px;
 }
-
 .welcome h2 {
-  margin: 4px 0 8px;
-  font-family: var(--font-pixel);
-  font-size: 18px;
-  line-height: 1.4;
-  text-shadow: 3px 3px 0 var(--border);
+  margin: 6px 0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--frost);
+  text-shadow: 2px 2px 0 var(--pixel-shadow);
 }
-
 .welcome h2 span {
   color: var(--ice-bright);
+  text-shadow:
+    2px 2px 0 var(--pixel-shadow),
+    0 0 12px var(--ice-glow);
 }
-
 .welcome-copy {
-  margin: 0;
-  color: var(--muted);
-  font-size: 22px;
+  margin: 10px 0 0;
+  font-family: 'Silkscreen', monospace;
+  font-size: 12px;
+  color: var(--ice);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
 }
 
-/* Auth panel */
-.auth-panel {
-  padding: 16px;
-  background: var(--panel-dark);
-  border: 4px solid var(--border);
-  box-shadow: inset 0 4px 0 0 #09121e;
-  margin-bottom: 18px;
-}
-
-.login-form {
-  display: grid;
-  gap: 14px;
-}
+/* =========================================================
+   Auth panel + form
+   ========================================================= */
+.auth-panel { margin-top: 16px; }
 
 .login-form label {
-  display: grid;
-  gap: 6px;
-}
-
-.login-form label span,
-.muted-label {
-  font-family: var(--font-pixel);
-  font-size: 9px;
-  color: var(--muted);
-  letter-spacing: 0.5px;
-}
-
-.login-form input {
-  width: 100%;
-  padding: 10px 12px;
-  font-family: var(--font-text);
-  font-size: 22px;
-  color: var(--snow);
-  background: #0a1421;
-  border: 3px solid #2b4a6f;
-  outline: none;
-  box-shadow: inset 3px 3px 0 0 #050a11;
-}
-
-.login-form input:focus {
-  border-color: var(--ice);
-  background: #0e1d30;
-}
-
-.login-form input::placeholder {
-  color: #4f6b88;
-}
-
-/* User session */
-.user-session {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.login-form label > span {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  color: var(--ice);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
+}
+.login-form input {
+  font-family: 'Silkscreen', monospace;
+  font-size: 13px;
+  color: var(--frost);
+  background: var(--snow-deep);
+  border: 3px solid var(--border-ice);
+  border-radius: 0;
+  padding: 10px 12px;
+  outline: none;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+  transition: border-color 0.1s steps(2), box-shadow 0.1s steps(2);
+}
+.login-form input::placeholder { color: var(--muted); }
+.login-form input:focus {
+  border-color: var(--ice-bright);
+  box-shadow:
+    inset 2px 2px 0 rgba(0, 0, 0, 0.5),
+    0 0 0 3px rgba(143, 212, 255, 0.25);
 }
 
-.user-session[hidden] {
-  display: none;
-}
-
-.user-avatar {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-pixel);
-  font-size: 16px;
-  background: var(--ice);
-  color: var(--border);
-  border: 3px solid var(--border);
-  box-shadow: inset 0 -4px 0 0 var(--ice-shadow);
-}
-
-.user-meta {
-  display: grid;
-  gap: 4px;
-  flex: 1;
-}
-
-.user-meta strong {
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  color: var(--snow);
-}
-
-.auth-message {
-  margin: 12px 0 0;
-  color: var(--ice-bright);
-  font-size: 20px;
-  text-align: center;
-}
-
-/* Buttons kiểu 8-bit */
+/* =========================================================
+   Buttons — nền tảng
+   ========================================================= */
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   padding: 12px 16px;
-  font-family: var(--font-pixel);
-  font-size: 11px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  line-height: 1.4;
   text-transform: uppercase;
+  color: var(--frost);
+  background: var(--night-light);
+  border: 3px solid var(--pixel-shadow);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
   cursor: pointer;
-  border: 4px solid var(--border);
-  transition: transform 0.05s steps(2);
+  transition:
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2),
+    background 0.1s steps(2);
 }
-
 .button:active:not(:disabled) {
-  transform: translate(2px, 2px);
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--pixel-shadow);
 }
-
 .button:disabled {
-  opacity: 0.45;
   cursor: not-allowed;
-  filter: grayscale(0.4);
+  opacity: 0.55;
 }
 
+.button:focus-visible,
+input:focus-visible,
+.px-alert-close:focus-visible {
+  outline: 3px dashed var(--ice-bright);
+  outline-offset: 2px;
+}
+
+/* Primary (login) */
 .button-primary {
   width: 100%;
-  background: var(--ice);
-  color: var(--border);
-  box-shadow: inset 0 -4px 0 0 var(--ice-shadow), 4px 4px 0 0 var(--border);
+  background: var(--ice-glow);
+  color: var(--pixel-shadow);
 }
+.button-primary:hover:not(:disabled) { background: var(--ice-bright); }
 
-.button-primary:hover:not(:disabled) {
-  background: var(--ice-bright);
-}
-
+/* Quiet (logout) */
 .button-quiet {
-  padding: 8px 12px;
-  font-size: 9px;
-  background: #243b59;
-  color: var(--snow);
-  box-shadow: inset 0 -3px 0 0 #122033, 3px 3px 0 0 var(--border);
+  padding: 8px 10px;
+  font-size: 8px;
+  background: transparent;
+  color: var(--ice);
+  border: 3px solid var(--border-ice);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
 }
+.button-quiet:hover:not(:disabled) { background: var(--night-light); }
 
-.button-quiet:hover:not(:disabled) {
-  background: #304f75;
-}
-
-.button-play {
-  width: 100%;
-  justify-content: space-between;
-  padding: 16px 18px;
-  background: var(--pine);
-  color: var(--snow);
-  text-align: left;
-  box-shadow: inset 0 4px 0 0 #4ac48c, inset 0 -6px 0 0 var(--pine-dark), 5px 5px 0 0 var(--border);
-}
-
-.button-play:hover:not(:disabled) {
-  background: #38a875;
-}
-
-.button-play strong {
-  display: block;
-  font-size: 14px;
-  margin-bottom: 4px;
-  text-shadow: 2px 2px 0 var(--border);
-}
-
-.button-play small {
-  display: block;
-  font-family: var(--font-text);
-  font-size: 19px;
-  color: #d6f5e6;
-}
-
-.play-icon,
-.button-arrow {
-  font-size: 16px;
-}
-
+/* Cancel (matchmaking) */
 .button-cancel {
   padding: 8px 12px;
   font-size: 9px;
   background: var(--danger);
-  color: var(--snow);
-  box-shadow: inset 0 -3px 0 0 var(--danger-dark), 3px 3px 0 0 var(--border);
+  color: var(--pixel-shadow);
+  border: 3px solid var(--pixel-shadow);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.button-cancel:hover:not(:disabled) { background: #ff7a8a; }
+
+/* Play (quick game) — nút chính */
+.button-play {
+  display: flex;
+  width: 100%;
+  padding: 14px 16px;
+  gap: 12px;
+  text-align: left;
+  background: linear-gradient(180deg, var(--gold) 0%, #ffb02e 100%);
+  color: var(--pixel-shadow);
+  border: 3px solid var(--pixel-shadow);
+  box-shadow: 5px 5px 0 var(--pixel-shadow);
+}
+.button-play:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--gold-bright) 0%, #ffc247 100%);
+}
+.button-play:disabled {
+  background: #2a3f5f;
+  color: var(--muted);
+  opacity: 1;
 }
 
-/* Matchmaking */
-.matchmaking-panel[hidden] {
-  display: none;
+.button-play .play-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--pixel-shadow);
+  color: var(--gold);
+  border: 2px solid var(--pixel-shadow);
+  font-size: 14px;
+  line-height: 1;
+}
+.button-play > span:not(.play-icon):not(.button-arrow) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.button-play > span strong {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  line-height: 1.4;
+}
+.button-play > span small {
+  font-family: 'Silkscreen', monospace;
+  font-size: 10px;
+  opacity: 0.85;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  line-height: 1.3;
+}
+.button-arrow {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  line-height: 1;
 }
 
+/* =========================================================
+   User session
+   ========================================================= */
+.user-session {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: rgba(6, 13, 28, 0.55);
+  border: 3px solid var(--border-ice);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.user-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, var(--ice-bright), var(--ice-glow));
+  color: var(--pixel-shadow);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  border: 3px solid var(--pixel-shadow);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+}
+.user-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.muted-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 7px;
+  letter-spacing: 1px;
+  color: var(--ice);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
+}
+.user-meta strong {
+  font-family: 'Silkscreen', monospace;
+  font-size: 14px;
+  color: var(--frost);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
+   Auth message
+   ========================================================= */
+.auth-message {
+  margin: 12px 0 0;
+  min-height: 16px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  text-align: center;
+  color: var(--ice);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
+}
+.auth-message.error {
+  color: var(--danger);
+  text-shadow:
+    1px 1px 0 var(--pixel-shadow),
+    0 0 8px var(--danger);
+}
+
+/* =========================================================
+   Matchmaking panel
+   ========================================================= */
 .matchmaking-panel {
-  margin-top: 18px;
+  margin-top: 16px;
   padding: 16px;
-  background: var(--panel-dark);
-  border: 4px solid var(--ice);
-  box-shadow: inset 0 4px 0 0 #09121e, 4px 4px 0 0 var(--border);
+  background: rgba(6, 13, 28, 0.6);
+  border: 3px solid var(--border-ice);
+  box-shadow: 4px 4px 0 var(--pixel-shadow);
 }
-
 .matchmaking-heading {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
   margin-bottom: 12px;
 }
-
 .matchmaking-heading h3 {
-  margin: 0;
-  font-family: var(--font-pixel);
-  font-size: 12px;
+  margin: 4px 0 0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--frost);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
+  line-height: 1.5;
+}
+.loading-dots {
+  display: inline-block;
+  animation: dotsBlink 1.2s steps(1) infinite;
+}
+@keyframes dotsBlink {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
 }
 
 .queue-clock {
-  padding: 6px 10px;
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  background: #09121e;
-  color: var(--gold);
-  border: 3px solid var(--border);
-}
-
-.player-list {
-  display: grid;
-  gap: 8px;
-  min-height: 44px;
-  margin-bottom: 12px;
+  flex-shrink: 0;
+  padding: 8px 10px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--ice-bright);
+  background: var(--snow-deep);
+  border: 3px solid var(--border-ice);
+  box-shadow: 3px 3px 0 var(--pixel-shadow);
+  text-shadow:
+    2px 2px 0 var(--pixel-shadow),
+    0 0 10px var(--ice-glow);
+  white-space: nowrap;
 }
 
 .queue-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: 20px;
+  gap: 12px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 11px;
+  color: var(--ice);
 }
+#queue-status { text-shadow: 1px 1px 0 var(--pixel-shadow); }
 
-/* Footer */
+/* =========================================================
+   Footer
+   ========================================================= */
 .lobby-footer {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
   margin-top: 20px;
   padding-top: 14px;
-  border-top: 4px solid var(--panel-dark);
-  font-family: var(--font-pixel);
+  border-top: 3px dashed var(--border-ice);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: 'Press Start 2P', monospace;
   font-size: 8px;
-  color: var(--muted);
+  letter-spacing: 1px;
+  color: var(--ice);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
 }
 
-.lobby-footer span:last-child {
-  color: #5ce6a0;
-}
-
-/* Cửa sổ Alert lỗi kiểu Pixel Art */
-.alert-backdrop[hidden] {
-  display: none;
-}
-
-.alert-backdrop {
+/* =========================================================
+   Error alert modal
+   ========================================================= */
+.px-alert-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 999;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(6, 12, 22, 0.8);
-}
-
-.alert-modal {
-  width: min(420px, 100%);
-  background: var(--panel);
-  border: 4px solid var(--border);
-  box-shadow:
-    inset 0 4px 0 0 #31537a,
-    inset 0 -4px 0 0 var(--panel-dark),
-    8px 8px 0 0 var(--border);
-}
-
-.alert-header {
+  z-index: 9999;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 20, 0.85);
+  font-family: 'Silkscreen', monospace;
+}
+.px-alert-modal {
+  width: min(420px, 100%);
+  padding: 20px;
+  background: linear-gradient(180deg, var(--night-mid), var(--night));
+  border: 4px solid var(--danger);
+  box-shadow:
+    0 0 0 4px var(--pixel-shadow),
+    8px 8px 0 4px rgba(4, 16, 31, 0.9),
+    0 0 40px rgba(255, 90, 110, 0.3);
+  color: var(--frost);
+  animation: alertIn 0.2s steps(4) both;
+}
+@keyframes alertIn {
+  from { transform: translateY(-10px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+
+.px-alert-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.px-alert-icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: var(--danger);
-  border-bottom: 4px solid var(--border);
+  color: var(--pixel-shadow);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 18px;
+  line-height: 1;
+  border: 3px solid var(--pixel-shadow);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
 }
-
-.alert-icon {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  font-family: var(--font-pixel);
-  font-size: 13px;
-  background: var(--snow);
-  color: var(--danger-dark);
-  border: 3px solid var(--border);
-}
-
-.alert-title {
-  margin: 0;
+.px-alert-title {
   flex: 1;
-  font-family: var(--font-pixel);
-  font-size: 11px;
-  color: var(--snow);
-  text-shadow: 2px 2px 0 var(--border);
-}
-
-.alert-close {
-  border: 3px solid var(--border);
-  background: var(--danger-dark);
-  color: var(--snow);
-  font-family: var(--font-pixel);
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
   font-size: 12px;
-  padding: 4px 8px;
+  letter-spacing: 1px;
+  color: var(--frost);
+  text-shadow: 2px 2px 0 var(--pixel-shadow);
+  line-height: 1.5;
+}
+.px-alert-close {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--night-light);
+  color: var(--frost);
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  line-height: 1;
+  border: 3px solid var(--pixel-shadow);
+  box-shadow: 2px 2px 0 var(--pixel-shadow);
   cursor: pointer;
 }
-
-.alert-modal .alert-message {
-  margin: 0;
-  padding: 18px 16px 14px;
-  font-size: 22px;
-  line-height: 1.4;
-  color: var(--snow);
-  text-align: left;
+.px-alert-close:hover { background: var(--border-ice); }
+.px-alert-close:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--pixel-shadow);
 }
 
-.alert-actions {
+.px-alert-message {
+  margin: 0 0 18px;
+  padding: 12px;
+  font-family: 'Silkscreen', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--frost);
+  background: var(--snow-deep);
+  border: 3px solid var(--border-ice);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.5);
+  word-break: break-word;
+}
+.px-alert-actions {
   display: flex;
   justify-content: flex-end;
-  padding: 0 16px 16px;
+  gap: 10px;
+}
+.px-alert-ok {
+  background: var(--ice-glow);
+  color: var(--pixel-shadow);
+}
+.px-alert-ok:hover { background: var(--ice-bright); }
+
+/* =========================================================
+   Loading overlay
+   ========================================================= */
+.px-loading-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 20, 0.75);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: 'Silkscreen', monospace;
+}
+.px-loading-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 220px;
+  padding: 28px 36px;
+  background: linear-gradient(180deg, var(--night-mid), var(--night));
+  border: 4px solid var(--ice-glow);
+  box-shadow:
+    0 0 0 4px var(--pixel-shadow),
+    8px 8px 0 4px rgba(4, 16, 31, 0.9),
+    0 0 40px rgba(74, 168, 255, 0.4);
+}
+.px-loading-spinner {
+  width: 44px;
+  height: 44px;
+  border: 4px solid rgba(143, 212, 255, 0.2);
+  border-top-color: var(--ice-bright);
+  border-radius: 50%;
+  animation: px-spin 0.8s steps(8) infinite;
+  box-shadow: 0 0 16px var(--ice-glow);
+}
+@keyframes px-spin {
+  to { transform: rotate(360deg); }
+}
+.px-loading-message {
+  margin: 0;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ice-bright);
+  text-shadow: 1px 1px 0 var(--pixel-shadow);
 }
 
-.alert-ok {
-  width: auto;
-  padding: 10px 18px;
+/* =========================================================
+   Responsive
+   ========================================================= */
+@media (max-width: 480px) {
+  .lobby-root { padding: 12px; }
+  .lobby-card { padding: 18px; }
+  .lobby-header h1 { font-size: 16px; }
+  .welcome h2 { font-size: 14px; }
+  .season-tag { font-size: 7px; padding: 5px 8px; }
+  .queue-clock { font-size: 16px; }
+  .lobby-footer { flex-direction: column; gap: 6px; }
 }
