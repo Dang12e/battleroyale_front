@@ -36,7 +36,7 @@ export const PlayerState = schema({
 export type PlayerState = SchemaType<typeof PlayerState>;
 //CHỈ SỐ MẶC ĐỊNH
 export class DefaultPlayerStats{
-  public static stats=new Array<number>(0,20,3,100);
+  public static stats=new Array<number>(0,40,3,100);
     
 }
 

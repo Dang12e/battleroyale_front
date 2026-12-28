@@ -1,29 +1,19 @@
-import { GameObjects } from 'phaser';
-import { GridPos } from '../gamedata/GridData';
-
-
-export interface PlayerViewState {
-  x: number;
-  y: number;
-  hp: number;
-  maxHp?: number;
-  facingLeft?: boolean;
-}
+import { GameObjects } from "phaser";
+import { GridPos } from "../gamedata/GridData";
 
 export class Player extends GameObjects.Container {
   public sprite: GameObjects.Sprite;
   private readonly nameTag: GameObjects.Text;
-  public gridPos: GridPos={x:0,y:0};
+  public gridPos: GridPos = { x: 0, y: 0 };
   public gridPositionInitialized = false;
-  private currentAnim:string;
-  private damageFlashTimer?: Phaser.Time.TimerEvent;
 
-  
-  
-  
+  private currentAnim = '';
+  private currentRepeat = -1;
+  private damageFlashTimer?: Phaser.Time.TimerEvent;
+  private readonly onAnimCompleteBound: (anim: Phaser.Animations.Animation) => void;
 
   constructor(
-    private texturePrefix :string,
+    private texturePrefix: string,
     scene: Phaser.Scene,
     x: number,
     y: number,
@@ -32,29 +22,45 @@ export class Player extends GameObjects.Container {
     depth = 20,
   ) {
     super(scene, x, y);
-    this.sprite=scene.add.sprite(0,0,'goblin');
-    this.nameTag=scene.add.text(0,-10,name,{
-      fontFamily:'VT323, monospace',
-      fontSize:'10px',
-      color:nameColor,
-      stroke:'#101820',
-      strokeThickness:3,
-      align:'center',
-    }).setOrigin(0.5,1);
+    this.sprite = scene.add.sprite(0, 0, 'goblin');
+    this.nameTag = scene.add.text(0, -10, name, {
+      fontFamily: 'VT323, monospace',
+      fontSize: '10px',
+      color: nameColor,
+      stroke: '#101820',
+      strokeThickness: 3,
+      align: 'center',
+    }).setOrigin(0.5, 1);
     this.setDepth(depth);
-    this.add([this.sprite,this.nameTag]);
+    this.add([this.sprite, this.nameTag]);
     scene.add.existing(this);
-    this.sprite.play('goblin_idle_');
 
+    // Replay one-shot animations when they finish so they never
+    // sit on their last frame while the state is still active.
+    this.onAnimCompleteBound = (anim) => {
+      if (this.currentRepeat !== 0) return;
+      if (anim.key !== this.currentAnim) return; // state already changed
+      this.sprite.play({ key: this.currentAnim, repeat: 0 });
+    };
+    this.sprite.on('animationcomplete', this.onAnimCompleteBound);
+
+    this.sprite.play(this.texturePrefix + 'idle_');
   }
-  public playAnim(animKey: string, duration = 0, repeat = -1) {
-   const anim=this.texturePrefix+animKey;
-   if(this.currentAnim!=anim){
-   this.sprite.play(anim,true)
-   this.currentAnim=anim;
-   }
 
-}
+  /**
+   * @param animKey  state/item anim key (without texture prefix)
+   * @param _timer   reserved for state timing (currently unused)
+   * @param repeat   -1 = loop, 0 = one-shot
+   */
+  public playAnim(animKey: string, _timer = 0, repeat = -1): void {
+    const anim = this.texturePrefix + animKey;
+    if (this.currentAnim === anim && this.currentRepeat === repeat) return;
+
+    this.currentAnim = anim;
+    this.currentRepeat = repeat;
+    this.sprite.stop();
+    this.sprite.play({ key: anim, repeat });
+  }
 
   public flashDamage(): void {
     this.damageFlashTimer?.remove();
@@ -65,4 +71,9 @@ export class Player extends GameObjects.Container {
     });
   }
 
+  public destroy(fromScene?: boolean): void {
+    this.sprite.off('animationcomplete', this.onAnimCompleteBound);
+    this.damageFlashTimer?.remove();
+    super.destroy(fromScene);
+  }
 }
