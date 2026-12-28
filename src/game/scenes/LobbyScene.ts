@@ -48,7 +48,8 @@ export class LobbyScene extends Scene {
   }
 
   create(): void {
-    this.apiClient=new ApiClient("https://kma-backend.onrender.com/");
+    const serverUrl = import.meta.env.VITE_SERVER_URL;
+    this.apiClient=new ApiClient(serverUrl);
     const parent = this.game.scale.parent;
     if (!(parent instanceof HTMLElement)) {
       throw new Error('LobbyScene requires an HTMLElement scale parent.');
