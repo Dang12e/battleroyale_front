@@ -48,7 +48,7 @@ export class Player extends GameObjects.Container {
   this.sprite.play({ key: this.currentAnim, repeat: -1 });
 }
 // Xoá:
-this.sprite.on('animationcomplete', this.onAnimCompleteBound);
+
 // và xoá luôn destroy: this.sprite.off(...)
 }
 
