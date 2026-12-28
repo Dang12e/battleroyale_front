@@ -14,6 +14,7 @@ export enum GameStateCode
   
 }
 export const MyRoomState = schema({
+  alive:t.uint16(),
   playernumber:t.uint16(),
   gamestate:t.uint8(),
   safeZone:SafeZone,

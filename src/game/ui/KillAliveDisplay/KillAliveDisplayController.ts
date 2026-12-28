@@ -52,17 +52,11 @@ export class KillAliveController {
      * đếm các player có `alive === true`, rồi gọi display.setAlive(count).
      */
     update(): void {
-        const players = this.room.state?.players;
-        if (!players) return;
-
-        let aliveCount = 0;
-        players.forEach((p: any) => {
-            if (p.alive) aliveCount++;
-        });
-
-        if (aliveCount !== this.lastAliveCount) {
-            this.lastAliveCount = aliveCount;
-            this.display.setAlive(aliveCount);
+        const curAlive=this.room.state.alive;
+        if(this.lastAliveCount!=curAlive)
+        {
+            this.display.setAlive(curAlive);
+            this.lastAliveCount=curAlive;
         }
     }
 }

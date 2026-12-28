@@ -42,6 +42,7 @@ import { ResultOverlay } from "../ui/resultOverlay/ResultOverlay";
 import { GameStateListener } from "../gamestatelistener/GameStateListener";
 import { KillAliveDisplay } from "../ui/KillAliveDisplay/KillAliveDisplay";
 import { KillAliveController } from "../ui/KillAliveDisplay/KillAliveDisplayController";
+import { SafeZonePointerController } from "../ui/safeZonePointer/SafeZonePoinerController";
 
 
 export class BattleRoyale extends Scene {
@@ -77,6 +78,7 @@ export class BattleRoyale extends Scene {
   private hotbarUI!:HotbarUI;
   private gameStateListener:GameStateListener;
   private killAliveController:KillAliveController;
+  private safeZonePointerController!:SafeZonePointerController;
   
   constructor() {
     super("BattleRoyale");
@@ -234,6 +236,17 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
         });
 
         this.killAliveController = new KillAliveController(display, this.room);
+
+    this.safeZonePointerController =
+    new SafeZonePointerController({
+        scene: this,
+        layer: this.gamelayers.getWorldRoot(),
+        room: this.room,
+        orbitRadius: 45,
+        minTargetDistance: 200,
+        size: 12,
+        color: 0xffcc33
+    });
    
     room.send("ready");
     if (room.state.gamestate === GameStateCode.WAITING_CLIENT) {
@@ -278,6 +291,29 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.itemprogressController.update(delta,this.playerRenderer.getLocalPlayer());
     this.gameStateListener.update();
     this.killAliveController.update();
+    this.safeZonePointerController.update();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    
     
   }
   
