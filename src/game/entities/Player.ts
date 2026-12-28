@@ -40,14 +40,14 @@ export class Player extends GameObjects.Container {
     // Replay one-shot animations when they finish so they never
     // sit on their last frame while the state is still active.
     this.onAnimCompleteBound = (anim) => {
-      if (this.currentRepeat !== 0) return;
-      if (anim.key !== this.currentAnim) return; // state already changed
-      this.sprite.play({ key: this.currentAnim, repeat: 0 });
-    };
-    this.sprite.on('animationcomplete', this.onAnimCompleteBound);
-
-    this.sprite.play(this.texturePrefix + 'idle_');
-  }
+  if (this.currentRepeat !== 0) return;
+  if (anim.key !== this.currentAnim) return;
+  // về idle thay vì replay
+  this.currentAnim = this.texturePrefix + 'idle_';
+  this.currentRepeat = -1;
+  this.sprite.play({ key: this.currentAnim, repeat: -1 });
+}
+}
 
   /**
    * @param animKey  state/item anim key (without texture prefix)
@@ -63,6 +63,9 @@ export class Player extends GameObjects.Container {
     this.currentRepeat = repeat;
     this.sprite.stop();
     this.sprite.play({ key: anim, repeat:repeat,duration:_timer });
+    this.sprite.anims.timeScale = this.sprite.anims.duration > 0
+  ? this.sprite.anims.duration / (_timer*1000)
+  : 1;
   }
 
   public flashDamage(): void {
