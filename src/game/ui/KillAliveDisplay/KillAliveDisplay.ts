@@ -38,24 +38,28 @@ export class KillAliveDisplay {
         this.container = scene.add.container(0, 0);
 
         this.bg = scene.add
-            .rectangle(0, 0, this.width, this.height, 0x111111, 0.75)
+            .rectangle(0, 0, this.width, this.height, 0x1d1411, 0.9)
             .setOrigin(0, 0)
-            .setStrokeStyle(2, 0xffffff, 0.85);
+            .setStrokeStyle(3, 0xd8a63c, 1);
         this.container.add(this.bg);
 
-        const pixelFont: Phaser.Types.GameObjects.Text.TextStyle = {
-            fontFamily: '"Press Start 2P", "Courier New", monospace',
-            fontSize: '14px',
-            color: '#ffffff',
-            padding: { x: 6, y: 4 },
-            resolution: 1,
+        const uiFont: Phaser.Types.GameObjects.Text.TextStyle = {
+            fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: '#fffcf5',
+            padding: { x: 4, y: 2 },
+            resolution: 2,
         };
 
-        this.killText = scene.add.text(14, 16, 'HẠ: 0', pixelFont);
-        this.aliveText = scene.add.text(14, 50, 'SỐNG: ...', {
-            ...pixelFont,
-            fontSize: '12px',
-            color: '#33ff66',
+        this.killText = scene.add.text(14, 15, 'HẠ: 0', {
+            ...uiFont,
+            color: '#ffd979',
+        });
+        this.aliveText = scene.add.text(14, 49, 'CÒN SỐNG: ...', {
+            ...uiFont,
+            fontSize: '14px',
+            color: '#c7ed9f',
         });
 
         this.container.add([this.killText, this.aliveText]);
@@ -106,8 +110,8 @@ export class KillAliveDisplay {
      * @param aliveCount tổng số player có `alive === true`
      */
     public setAlive(aliveCount: number): void {
-        this.aliveText.setText(`SỐNG: ${aliveCount}`);
-        this.aliveText.setColor(aliveCount > 0 ? '#33ff66' : '#ff3333');
+        this.aliveText.setText(`CÒN SỐNG: ${aliveCount}`);
+        this.aliveText.setColor(aliveCount > 0 ? '#c7ed9f' : '#eba7a4');
     }
 
     /** Gắn vào UI layer (Container hoặc Layer) — có thể gọi thêm nếu muốn đổi layer */

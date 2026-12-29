@@ -1,80 +1,119 @@
-
-
 <div class="lobby-root">
-  <div class="lobby-overlay"></div>
+  <main class="lobby-shell">
+    <section class="lobby-scene" aria-label="Giới thiệu KMA Battle Royale">
+      <div class="scene-top">
+        <span class="brand-badge">
+          <img class="px-art" src="/assets/itemicon/sword.png" width="16" height="16" alt="" aria-hidden="true">
+          <span>KMA Overall · Battleground</span>
+        </span>
+        <h1 class="brand-title">KMA BATTLE <span>ROYALE</span></h1>
+        <p class="scene-copy">Thu thập trang bị, giữ vị trí trong vòng bo và trở thành người sống sót cuối cùng.</p>
+      </div>
 
-  <main class="lobby-card">
-    <header class="lobby-header">
-      <div class="brand">
-        <span class="brand-mark">❄</span>
-        <div>
-          <p class="eyebrow">KMA BATTLEROYAL</p>
-          <h1>FROST<span>FALL</span></h1>
+      <div class="scene-loadout" aria-hidden="true">
+        <div class="loadout-slot">
+          <img class="px-art" src="/assets/itemicon/sword.png" width="32" height="32" alt="">
+          <span>Vũ khí</span>
+        </div>
+        <div class="loadout-slot">
+          <img class="px-art" src="/assets/itemicon/armor.png" width="32" height="32" alt="">
+          <span>Giáp</span>
+        </div>
+        <div class="loadout-slot">
+          <img class="px-art" src="/assets/itemicon/medkit.png" width="32" height="32" alt="">
+          <span>Hồi máu</span>
         </div>
       </div>
-      <div class="season-tag">🎄 HOLIDAY EVENT</div>
-    </header>
 
-    <section class="welcome">
-      <p class="eyebrow">THE ISLAND IS WAITING</p>
-      <h2>Survive the <span>cold.</span></h2>
-      <p class="welcome-copy">Be the last one standing.</p>
-    </section>
-
-    <section class="auth-panel" id="auth-panel">
-      <form id="login-form" class="login-form">
-        <label>
-          <span>EMAIL</span>
-          <input id="email" name="email" type="email" placeholder="Enter email" autocomplete="email" required>
-        </label>
-        <label>
-          <span>PASSWORD</span>
-          <input id="password" name="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
-        </label>
-        <button id="login-button" class="button button-primary" type="submit">LOG IN <span>→</span></button>
-      </form>
-
-      <div id="user-session" class="user-session" hidden>
-        <div class="user-avatar" id="current-avatar">P</div>
-        <div class="user-meta">
-          <span class="muted-label">SIGNED IN AS</span>
-          <strong id="current-username">Player</strong>
+      <div class="scene-ground" aria-hidden="true">
+        <div class="scene-actors">
+          <span class="sun-prop sun-pine"></span>
+          <span class="goblin-sprite"></span>
+          <img class="px-art chest-prop" src="/assets/pixel/chest.png" width="48" height="48" alt="">
         </div>
-        <button id="logout-button" class="button button-quiet" type="button">LOG OUT</button>
+        <span class="sun-prop sun-crates"></span>
       </div>
-      <p id="auth-message" class="auth-message" aria-live="polite">Sign in to join the battle.</p>
     </section>
 
-    <section class="action-panel">
-      <button id="quick-game-button" class="button button-play" type="button" disabled>
-        <span class="play-icon">▶</span>
-        <span><strong>QUICK GAME</strong><small>Find players automatically</small></span>
-        <span class="button-arrow">→</span>
-      </button>
+    <section class="lobby-controls" aria-label="Hướng dẫn phím điều khiển">
+      <h2 class="controls-title">Hướng dẫn chơi</h2>
+      <ul class="controls-list">
+        <li><kbd>WASD</kbd><span>Di chuyển</span></li>
+        <li><kbd>J</kbd><span>Đánh thường</span></li>
+        <li><kbd>K</kbd><span>Lăn</span></li>
+        <li><kbd>Shift</kbd><span>Chạy</span></li>
+        <li class="controls-wide"><kbd>E</kbd><span class="key-sep">/</span><kbd>Click trái</kbd><span>Nhặt vật phẩm</span></li>
+      </ul>
     </section>
 
-    <section id="matchmaking-panel" class="matchmaking-panel" hidden>
-      <div class="matchmaking-heading">
-        <div>
-          <p class="eyebrow">MATCHMAKING</p>
-          <h3>Finding survivors<span class="loading-dots">...</span></h3>
+    <div class="lobby-form-col">
+      <header class="welcome">
+        <p class="eyebrow">Tài khoản KMA Overall</p>
+        <h2 class="welcome-logged-out">Đăng nhập đấu trường</h2>
+        <h2 class="welcome-logged-in">Sẵn sàng ra trận</h2>
+        <p class="welcome-copy welcome-logged-out">Dùng tài khoản KMA Overall của bạn để ghép trận.</p>
+        <p class="welcome-copy welcome-logged-in">Nhấn Vào trận nhanh để tự động tìm phòng chơi.</p>
+      </header>
+
+      <section class="auth-panel" id="auth-panel">
+        <form id="login-form" class="login-form">
+          <label>
+            <span>Email</span>
+            <input id="email" name="email" type="email" placeholder="Nhập email" autocomplete="email" required>
+          </label>
+          <label>
+            <span>Mật khẩu</span>
+            <input id="password" name="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+          </label>
+          <button id="login-button" class="button button-primary" type="submit">Đăng nhập <span aria-hidden="true">→</span></button>
+        </form>
+
+        <div id="user-session" class="user-session" hidden>
+          <div class="user-avatar" id="current-avatar">P</div>
+          <div class="user-meta">
+            <span class="muted-label">Đang đăng nhập</span>
+            <strong id="current-username">Người chơi</strong>
+          </div>
+          <button id="logout-button" class="button button-quiet" type="button">Đăng xuất</button>
         </div>
-        <div class="queue-clock" id="queue-clock">00:00</div>
-      </div>
-      <div class="queue-footer">
-        <span id="queue-status">Searching for players</span>
-        <button id="cancel-button" class="button button-cancel" type="button">CANCEL</button>
-      </div>
-    </section>
 
-    <footer class="lobby-footer">
-      <span>© FROSTFALL ARENA</span>
-      <span>● SERVER STATUS: ONLINE</span>
-    </footer>
+        <p id="auth-message" class="auth-message" aria-live="polite">Đăng nhập để tham gia trận đấu.</p>
+      </section>
+
+      <section class="action-panel">
+        <button id="quick-game-button" class="button button-play" type="button" disabled>
+          <span class="play-icon" aria-hidden="true">
+            <img class="px-art" src="/assets/itemicon/sword.png" width="32" height="32" alt="">
+          </span>
+          <span>
+            <strong>Vào trận nhanh</strong>
+            <small>Tự động ghép phòng với người chơi khác</small>
+          </span>
+          <span class="button-arrow" aria-hidden="true">→</span>
+        </button>
+      </section>
+
+      <section id="matchmaking-panel" class="matchmaking-panel" hidden>
+        <div class="matchmaking-heading">
+          <div>
+            <p class="eyebrow">Ghép trận</p>
+            <h3>Đang tìm người chơi<span class="loading-dots">...</span></h3>
+          </div>
+          <div class="queue-clock" id="queue-clock">00:00</div>
+        </div>
+        <div class="queue-footer">
+          <span id="queue-status">Đang tìm người chơi</span>
+          <button id="cancel-button" class="button button-cancel" type="button">Hủy tìm trận</button>
+        </div>
+      </section>
+
+      <footer class="lobby-footer">
+        <span>© KMA Battle Royale</span>
+        <span>KMA Overall</span>
+      </footer>
+    </div>
   </main>
 </div>
-
-
 
 <div id="error-alert" class="px-alert-backdrop" role="dialog" aria-modal="true" aria-labelledby="alert-title" aria-describedby="alert-message" hidden>
   <div class="px-alert-modal" role="alert">
@@ -85,10 +124,11 @@
     </div>
     <p id="alert-message" class="px-alert-message">Đã xảy ra lỗi.</p>
     <div class="px-alert-actions">
-      <button type="button" class="button px-alert-ok" id="alert-ok">ĐÃ HIỂU</button>
+      <button type="button" class="px-alert-ok" id="alert-ok">Đã hiểu</button>
     </div>
   </div>
 </div>
+
 <div id="loading-overlay" class="px-loading-backdrop" role="status" aria-live="polite" hidden>
   <div class="px-loading-modal">
     <div class="px-loading-spinner" aria-hidden="true"></div>

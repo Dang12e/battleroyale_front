@@ -33,52 +33,52 @@ export const LOCAL_PRESET: NotificationPreset = {
   bannerMinWidth: 280,
   bannerAlpha: 0.96,
 
-  titleFontSize: "17px",
+  titleFontSize: "16px",
   titleY: -10,
-  titleColor: "#fdf2f3",
+  titleColor: "#fffcf5",
   titleStrokeThickness: 3,
 
   subFontSize: "12px",
   subY: 12,
-  subColor: "#efc2c7",
+  subColor: "#ffd979",
 
-  bgColor: 0x1c0d10,
-  bgAlpha: 0.88,
-  strokeColor: 0xc95560,
-  strokeAlpha: 0.9,
+  bgColor: 0x1d1411,
+  bgAlpha: 0.94,
+  strokeColor: 0xd8a63c,
+  strokeAlpha: 1,
 
-  accentColor: 0xa83844,
-  accentWidth: 4,
-  accentAlpha: 0.95,
+  accentColor: 0x8b0d26,
+  accentWidth: 5,
+  accentAlpha: 1,
 
-  barColor: 0xc95560,
-  barAlpha: 0.95,
+  barColor: 0xffd979,
+  barAlpha: 1,
 };
 
 export const OTHER_PRESET: NotificationPreset = {
   bannerY: 163,
-  bannerHeight: 44,
+  bannerHeight: 46,
   bannerMinWidth: 220,
-  bannerAlpha: 0.72,
+  bannerAlpha: 0.85,
 
   titleFontSize: "14px",
   titleY: -8,
-  titleColor: "#f5d7da",
+  titleColor: "#fff7e8",
   titleStrokeThickness: 2,
 
-  subFontSize: "11px",
+  subFontSize: "12px",
   subY: 9,
-  subColor: "#dca8ae",
+  subColor: "#f5dec0",
 
-  bgColor: 0x1c0d10,
-  bgAlpha: 0.64,
-  strokeColor: 0xc96b74,
-  strokeAlpha: 0.48,
+  bgColor: 0x1d1411,
+  bgAlpha: 0.84,
+  strokeColor: 0x8b0d26,
+  strokeAlpha: 0.9,
 
-  accentColor: 0xa84650,
-  accentWidth: 3,
-  accentAlpha: 0.55,
+  accentColor: 0x8b0d26,
+  accentWidth: 4,
+  accentAlpha: 0.9,
 
-  barColor: 0xc96b74,
-  barAlpha: 0.6,
+  barColor: 0xd8a63c,
+  barAlpha: 0.85,
 };

@@ -58,10 +58,10 @@ export class LoadingOverlay {
     this.blockInput = options.blockInput ?? true;
 
     const { width, height } = scene.scale;
-    this.bgColor = options.backgroundColor ?? 0x0f172a;
+    this.bgColor = options.backgroundColor ?? 0x1d1411;
     this.bgAlpha = options.backgroundAlpha ?? 0.92;
-    this.borderColor = options.borderColor ?? 0xe2e8f0;
-    this.accentColor = options.accentColor ?? 0x38bdf8;
+    this.borderColor = options.borderColor ?? 0x291d19;
+    this.accentColor = options.accentColor ?? 0x8b0d26;
     this.pixelSize = Math.max(2, options.pixelSize ?? 4);
 
     this.container = scene.add.container(0, 0);
@@ -94,31 +94,30 @@ export class LoadingOverlay {
     }
 
     const fontStack =
-      '"Press Start 2P", "VT323", "Silkscreen", ui-monospace, monospace';
+      '"Be Vietnam Pro", system-ui, -apple-system, sans-serif';
 
     // Tiêu đề chính
     this.titleText = scene.add
-      .text(width / 2, height / 2 + 8, options.text ?? "BUILDING WORLD...", {
+      .text(width / 2, height / 2 + 8, options.text ?? "ĐANG TẢI BẢN ĐỒ...", {
         fontFamily: fontStack,
         fontSize: "18px",
-        color: "#f8fafc",
-        resolution: 1,
+        fontStyle: "bold",
+        color: "#291d19",
+        resolution: 2,
       })
       .setOrigin(0.5)
       .setScrollFactor(0);
-    this.titleText.setShadow(3, 3, "#020617", 0, true, true);
 
     // Dòng phụ
     this.statusText = scene.add
       .text(width / 2, height / 2 + 38, options.subText ?? "", {
         fontFamily: fontStack,
-        fontSize: "12px",
-        color: "#94a3b8",
-        resolution: 1,
+        fontSize: "13px",
+        color: "#5a473c",
+        resolution: 2,
       })
       .setOrigin(0.5)
       .setScrollFactor(0);
-    this.statusText.setShadow(2, 2, "#020617", 0, true, true);
 
     const children: GameObjects.GameObject[] = [
       this.blocker,
@@ -243,7 +242,7 @@ export class LoadingOverlay {
     this.backdrop.fillRect(0, 0, width, height);
 
     const step = this.pixelSize * 2;
-    this.backdrop.fillStyle(0x020617, 0.25);
+    this.backdrop.fillStyle(0x0d0907, 0.25);
     for (let y = 0; y < height; y += step) {
       const offset = (y / step) % 2 === 0 ? 0 : this.pixelSize;
       for (let x = offset; x < width; x += step * 2) {
@@ -251,7 +250,7 @@ export class LoadingOverlay {
       }
     }
 
-    // 2. Hộp thoại retro ở giữa
+    // 2. Hộp thoại nền kem kiểu KMA Overall ở giữa
     const boxW = Math.min(460, Math.max(280, snap(width * 0.6)));
     const boxH = 176;
     const boxX = snap(cx - boxW / 2);
@@ -260,16 +259,19 @@ export class LoadingOverlay {
 
     this.frame.clear();
     // Đổ bóng khối cứng
-    this.frame.fillStyle(0x020617, 0.9);
+    this.frame.fillStyle(0x0d0907, 0.95);
     this.frame.fillRect(boxX + p * 2, boxY + p * 2, boxW, boxH);
-    // Nền hộp
-    this.frame.fillStyle(0x111827, 1);
+    // Nền hộp kem sáng
+    this.frame.fillStyle(0xfffcf5, 1);
     this.frame.fillRect(boxX, boxY, boxW, boxH);
-    // Viền ngoài + viền trong (kiểu RPG)
+    // Dải vàng nhấn đầu hộp
+    this.frame.fillStyle(0xffd979, 1);
+    this.frame.fillRect(boxX, boxY, boxW, p * 2);
+    // Viền ngoài + viền trong
     this.frame.lineStyle(p, this.borderColor, 1);
     this.frame.strokeRect(boxX, boxY, boxW, boxH);
-    this.frame.lineStyle(Math.max(2, p / 2), 0x475569, 1);
-    this.frame.strokeRect(boxX + p * 1.5, boxY + p * 1.5, boxW - p * 3, boxH - p * 3);
+    this.frame.lineStyle(Math.max(2, p / 2), 0xd8a63c, 1);
+    this.frame.strokeRect(boxX + p * 1.5, boxY + p * 2.5, boxW - p * 3, boxH - p * 4);
 
     // 4 góc trang trí
     this.frame.fillStyle(this.accentColor, 1);
@@ -303,7 +305,7 @@ export class LoadingOverlay {
       for (let dx = -2; dx <= 2; dx++) {
         if (Math.abs(dx) === 2 || Math.abs(dy) === 2) {
           if (Math.abs(dx) === 2 && Math.abs(dy) === 2) continue;
-          this.spinner.fillStyle(0x1e293b, 0.7);
+          this.spinner.fillStyle(0xefe4d0, 0.95);
           this.spinner.fillRect(dx * p, dy * p, p - 1, p - 1);
         }
       }
@@ -332,7 +334,7 @@ export class LoadingOverlay {
     const barY = boxY + boxH - p * 6;
 
     this.progressTrack.clear();
-    this.progressTrack.fillStyle(0x020617, 1);
+    this.progressTrack.fillStyle(0xf5e8d3, 1);
     this.progressTrack.fillRect(barX, barY, barW, barH);
     this.progressTrack.lineStyle(2, this.borderColor, 1);
     this.progressTrack.strokeRect(barX, barY, barW, barH);

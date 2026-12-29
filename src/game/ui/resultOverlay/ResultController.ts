@@ -27,10 +27,10 @@ export class ResultController{
             {
                 const player=ep.player??undefined;
                 if(player)
-                this.resultOverlay.show({status:`eliminated`,reason:`${player}eliminated you using ${ep.by}`})
+                this.resultOverlay.show({status:`eliminated`,reason:`Bị ${player} hạ gục bằng ${ep.by}`})
                 else this.resultOverlay.show({
                     status:'eliminated',
-                    reason:'eliminate by '+ ep.by
+                    reason:`Bị hạ gục bởi ${ep.by}`
                 })
             }
         });

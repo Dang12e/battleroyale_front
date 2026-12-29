@@ -43,8 +43,8 @@ export class ItemProgressBar {
     this.duration = Math.max(1, config.duration ?? 1000);
 
     this.fillDirection = config.fillDirection ?? 'cw';
-    this.fillColor = config.fillColor ?? 0x00e5ff;
-    this.fillAlpha = config.fillAlpha ?? 0.55;
+    this.fillColor = config.fillColor ?? 0xffd979;
+    this.fillAlpha = config.fillAlpha ?? 0.6;
 
     this.container = this.scene.add.container(0, 0);
     this.container.setVisible(false);
@@ -54,13 +54,19 @@ export class ItemProgressBar {
     // Background
     this.bg = this.scene.add.graphics();
 
-    this.bg.fillStyle(0x000000, 0.45);
-    this.bg.fillRoundedRect(
+    this.bg.fillStyle(0x1d1411, 0.88);
+    this.bg.fillRect(
       -half - 4,
       -half - 4,
       this.size + 8,
+      this.size + 8
+    );
+    this.bg.lineStyle(2, 0xd8a63c, 1);
+    this.bg.strokeRect(
+      -half - 4,
+      -half - 4,
       this.size + 8,
-      8
+      this.size + 8
     );
 
     // Icon

@@ -37,14 +37,15 @@ export class ToastMessage {
     this.durationMs = options.durationMs ?? 2200;
 
     this.background = scene.add.rectangle(
-      0, 0, 1, 1, 0x111827, 0.9
-    ).setStrokeStyle(1, 0x94a3b8, 0.75);
+      0, 0, 1, 1, 0x1d1411, 0.94
+    ).setStrokeStyle(2, 0xffd979, 1);
 
     this.label = scene.add.text(0, 0, "", {
-      fontFamily: "monospace",
+      fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
       fontSize: "14px",
       fontStyle: "bold",
-      color: "#ffffff",
+      color: "#fffcf5",
+      resolution: 2,
     }).setOrigin(0.5);
 
     this.container = scene.add.container(

@@ -32,6 +32,8 @@ export class ResultOverlay {
 
     const wrapper = document.createElement('div');
     wrapper.className = 'result-overlay-host is-hidden';
+    wrapper.setAttribute('role', 'dialog');
+    wrapper.setAttribute('aria-modal', 'true');
     wrapper.innerHTML = htmlTemplate;
 
     this.container.appendChild(wrapper);
@@ -58,8 +60,10 @@ export class ResultOverlay {
     if (view.reasonEl) {
       view.reasonEl.textContent = data.reason ?? '';
     }
+    const isEliminated = data.status === 'eliminated';
+    view.root.classList.toggle('is-eliminated', isEliminated);
     const cardEl = view.root.querySelector('.ro-card');
-    cardEl?.classList.toggle('is-eliminated', data.status === 'eliminated');
+    cardEl?.classList.toggle('is-eliminated', isEliminated);
 
     view.root.classList.remove('is-hidden');
   }
