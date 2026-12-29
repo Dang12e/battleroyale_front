@@ -65,6 +65,7 @@ export class SafeZonePointerController {
             safeZone.nextX,
             safeZone.nextY
         );
+        this.setMinTargetDistance(safeZone.Radius);
 
         this.pointer.update();
     }
