@@ -114,10 +114,12 @@ export class PlayerRenderer{
     {
         const statecode=p.state;
         const repeat =(statecode===StateCode.useItem||statecode===StateCode.dash||statecode===StateCode.death)?0:-1;
+        const dead=(statecode===StateCode.death);
         const stateAnimKey=this.animationKeys[statecode] ?? "";
         const itemCode=p.itemcode;
         const itemKey= (statecode===StateCode.death||itemCode==-1||itemCode==ItemCode.none)? '':ItemLogicRegistery.getItemLogic(itemCode).animKey;
-        player.playAnim(stateAnimKey+itemKey,p.stateTimer,repeat);
+        if(!player.isDead)
+        player.playAnim(stateAnimKey+itemKey,p.stateTimer,repeat,dead);
         //console.log(`statecode: ${statecode}, itemCode: ${itemCode}, animKey: ${stateAnimKey+itemKey}`);
     }
     private handleMovement(p:PlayerState,player:Player,predict:Predict)

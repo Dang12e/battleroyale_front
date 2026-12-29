@@ -42,7 +42,7 @@ export class AnimRegistry {
 
     private register(cfg: AnimClipConfig): void {
         const animKey = cfg.key ?? `${cfg.textureKey}_${cfg.prefix}`;
-        console.log(`key:${cfg.textureKey}_${cfg.prefix}`);
+        
 
         if (this.game.anims.exists(animKey)) return;
 
