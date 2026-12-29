@@ -38,15 +38,19 @@ export class UseItemState extends State {
        context.state.state=StateCode.useItem;
        context.state.itemcode=item.code;
        context.state.stateTimer=itemLogic.timeline.end;
-       context.timer=itemLogic.timeline.end;
+       context.timer=0;
+       
         
     }
     public update(stateMachine: StateMachine, dt: number): void {
   const ctx = stateMachine.getContext();
   ctx.timer += dt;
+  
   if (ctx.timer >= ctx.state.stateTimer) {
+    
     stateMachine.endState();   // -> IdleState, plays "idle_" loop
   }
+  
 }
     public exit(_stateMachine: StateMachine): void {
         

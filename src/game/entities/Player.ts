@@ -11,6 +11,7 @@ export class Player extends GameObjects.Container {
   private currentRepeat = -1;
   private damageFlashTimer?: Phaser.Time.TimerEvent;
   private readonly onAnimCompleteBound: (anim: Phaser.Animations.Animation) => void;
+  public isDead=false;
 
   constructor(
     
@@ -37,11 +38,13 @@ export class Player extends GameObjects.Container {
     this.add([this.sprite, this.nameTag]);
     scene.add.existing(this);
 
-    // Replay one-shot animations when they finish so they never
-    // sit on their last frame while the state is still active.
+    
  this.onAnimCompleteBound = (anim) => {
+    
+    if(this.isDead) return;
     if (this.currentRepeat !== 0) return;
     if (anim.key !== this.currentAnim) return;
+    
     this.currentAnim = this.texturePrefix + 'idle_';
     this.currentRepeat = -1;
     this.sprite.play({ key: this.currentAnim, repeat: -1 });
@@ -56,12 +59,11 @@ export class Player extends GameObjects.Container {
    * @param _timer   reserved for state timing (currently unused)
    * @param repeat   -1 = loop, 0 = one-shot
    */
-  public playAnim(animKey: string, _timer = 0, repeat = -1): void {
+  public playAnim(animKey: string, _timer = 0, repeat = -1,dead=false): void {
+    
   const anim = this.texturePrefix + animKey;
   const same = this.currentAnim === anim && this.currentRepeat === repeat;
 
-  // Loops: skip if already running with the same key.
-  // One‑shots: skip only while they are still playing.
   if (same && (repeat !== 0 || this.sprite.anims.isPlaying)) return;
 
   this.currentAnim = anim;
@@ -74,6 +76,7 @@ export class Player extends GameObjects.Container {
   this.sprite.anims.timeScale = dur > 0 && _timer > 0
     ? dur / (_timer * 1000)
     : 1;
+  if(dead) this.isDead=true;
 }
 
   public flashDamage(): void {

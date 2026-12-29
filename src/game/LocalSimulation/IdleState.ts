@@ -39,7 +39,8 @@ export class IdleState extends State {
         const context=stateMachine.getContext();
         context.state.state=StateCode.idle;
         context.state.itemcode=ItemCode.none;
-        context.state.stateTimer=0;
+        context.state.stateTimer=1;
+        context.timer=0;
        
     }
     public update(stateMachine: StateMachine,dt:number): void {

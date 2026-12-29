@@ -41,6 +41,7 @@ export class Run extends State {
         context.state.state=StateCode.run;
         context.state.itemcode=ItemCode.none;
         context.state.stateTimer=1.2;
+        stateMachine.getContext().timer=0;
        
     }
     public update(stateMachine: StateMachine,dt:number): void {
