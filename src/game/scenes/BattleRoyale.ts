@@ -288,7 +288,6 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.playerRenderer.update();
     this.vfxRenderer?.update(_time);
     this.InputHandler.update(_time,delta);
-    this.playerRenderer.update();
     this.hoverTargetUI?.update();
     this.vfxRenderer?.update(_time);
     this.safezoneView.update(_time);

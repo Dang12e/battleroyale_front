@@ -40,7 +40,7 @@ export class Run extends State {
         const context=stateMachine.getContext();
         context.state.state=StateCode.run;
         context.state.itemcode=ItemCode.none;
-        context.state.stateTimer=0;
+        context.state.stateTimer=1.2;
        
     }
     public update(stateMachine: StateMachine,dt:number): void {

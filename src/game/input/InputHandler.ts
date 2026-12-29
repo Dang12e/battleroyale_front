@@ -32,6 +32,10 @@ export class InputHandler{
             this.active=true;
         }
        })
+       callback.listen(this.room.state,'gamestate',(cur)=>
+    {
+        this.active=false;
+    })
     }
     private getInputSnapShot()
     {
