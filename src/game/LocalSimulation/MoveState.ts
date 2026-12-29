@@ -54,7 +54,8 @@ export class MoveState extends State {
         const playerstate=stateMachine.getContext().state;
         playerstate.state=StateCode.walk;
         playerstate.itemcode=ItemCode.none;
-        playerstate.stateTimer=0;
+        playerstate.stateTimer=1.2;
+        stateMachine.getContext().timer=0;
         
     }
     

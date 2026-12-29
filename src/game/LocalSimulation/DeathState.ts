@@ -21,7 +21,8 @@ export class DeathState extends State {
         const state=stateMachine.getContext().state;
         state.state=StateCode.death;
         state.itemcode=ItemCode.none;
-        state.stateTimer=0;
+        state.stateTimer=1.2;
+        stateMachine.getContext().timer=0;
         
     }
     public update(_stateMachine: StateMachine,_dt:number): void {

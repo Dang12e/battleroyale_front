@@ -47,11 +47,11 @@ export class StatusBarsUI extends GameObjects.Container {
     this.hpBg = this.scene.add.graphics();
     this.hpGhost = this.scene.add.graphics();
     this.hpFill = this.scene.add.graphics();
-    this.drawFrame(this.hpBg, 0, 0, this.barWidth, this.hpHeight, 0x1a1d24);
+    this.drawFrame(this.hpBg, 0, 0, this.barWidth, this.hpHeight, 0x1d1411);
 
     this.staminaBg = this.scene.add.graphics();
     this.staminaFill = this.scene.add.graphics();
-    this.drawFrame(this.staminaBg, 0, staminaY, this.barWidth, this.staminaHeight, 0x1a1d24);
+    this.drawFrame(this.staminaBg, 0, staminaY, this.barWidth, this.staminaHeight, 0x1d1411);
 
     this.add([
       this.hpBg,
@@ -125,10 +125,12 @@ export class StatusBarsUI extends GameObjects.Container {
     bgColor: number
   ): void {
     g.clear();
-    g.fillStyle(bgColor, 0.9);
-    g.fillRoundedRect(x, y, w, h, 4);
-    g.lineStyle(1, 0x3b4252, 1);
-    g.strokeRoundedRect(x, y, w, h, 4);
+    g.fillStyle(0x0d0907, 0.85);
+    g.fillRect(x + 2, y + 2, w, h);
+    g.fillStyle(bgColor, 0.94);
+    g.fillRect(x, y, w, h);
+    g.lineStyle(2, 0xd8a63c, 1);
+    g.strokeRect(x, y, w, h);
   }
 
   private redrawHpGhost(): void {
@@ -138,8 +140,8 @@ export class StatusBarsUI extends GameObjects.Container {
 
     this.hpGhost.clear();
     if (this.ghostRatio > 0) {
-      this.hpGhost.fillStyle(0xf59e0b, 0.75);
-      this.hpGhost.fillRoundedRect(pad, pad, innerW * this.ghostRatio, innerH, 3);
+      this.hpGhost.fillStyle(0xffd979, 0.85);
+      this.hpGhost.fillRect(pad, pad, innerW * this.ghostRatio, innerH);
     }
   }
 
@@ -151,9 +153,9 @@ export class StatusBarsUI extends GameObjects.Container {
 
     this.hpFill.clear();
     if (ratio > 0) {
-      const color = ratio > 0.5 ? 0x22c55e : ratio > 0.25 ? 0xeab308 : 0xef4444;
+      const color = ratio > 0.5 ? 0x5ec24b : ratio > 0.25 ? 0xd8a63c : 0xb91c1c;
       this.hpFill.fillStyle(color, 1);
-      this.hpFill.fillRoundedRect(pad, pad, innerW * ratio, innerH, 3);
+      this.hpFill.fillRect(pad, pad, innerW * ratio, innerH);
     }
   }
 
@@ -166,9 +168,9 @@ export class StatusBarsUI extends GameObjects.Container {
 
     this.staminaFill.clear();
     if (ratio > 0) {
-      const color = ratio > 0.2 ? 0x38bdf8 : 0x64748b;
+      const color = ratio > 0.2 ? 0xffd979 : 0x756350;
       this.staminaFill.fillStyle(color, 1);
-      this.staminaFill.fillRoundedRect(pad, y + pad, innerW * ratio, innerH, 2);
+      this.staminaFill.fillRect(pad, y + pad, innerW * ratio, innerH);
     }
   }
 

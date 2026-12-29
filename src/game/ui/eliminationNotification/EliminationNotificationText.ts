@@ -53,28 +53,30 @@ export class EliminationNotificationText {
     ).setOrigin(0.5);
 
     this.titleText = scene.add.text(0, -8, "", {
-      fontFamily: "monospace",
+      fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
       fontSize: "14px",
       fontStyle: "bold",
-      color: "#f5d7da",
-      stroke: "#2d0b10",
+      color: "#fffcf5",
+      stroke: "#1d1411",
       strokeThickness: 2,
       align: "center",
+      resolution: 2,
     }).setOrigin(0.5);
 
     this.subText = scene.add.text(0, 9, "", {
-      fontFamily: "monospace",
-      fontSize: "11px",
-      color: "#dca8ae",
+      fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+      fontSize: "12px",
+      color: "#ffd979",
       align: "center",
+      resolution: 2,
     }).setOrigin(0.5);
 
     this.bottomLine = scene.add.rectangle(
-      0, 18, 208, 3, 0x3a141a, 0.64
+      0, 18, 208, 3, 0x2f211b, 0.9
     ).setOrigin(0.5);
 
     this.timerBar = scene.add.rectangle(
-      -104, 18, 208, 3, 0xc96b74, 0.6
+      -104, 18, 208, 3, 0xffd979, 0.95
     ).setOrigin(0, 0.5);
 
     this.container.add([
@@ -113,7 +115,7 @@ export class EliminationNotificationText {
       .setFontSize(preset.titleFontSize)
       .setY(preset.titleY)
       .setColor(preset.titleColor)
-      .setStroke("#2d0b10", preset.titleStrokeThickness);
+      .setStroke("#1d1411", preset.titleStrokeThickness);
 
     this.subText
       .setText(subtitle)

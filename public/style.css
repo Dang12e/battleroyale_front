@@ -1,8 +1,9 @@
 body {
     margin: 0;
     padding: 0;
-    color: rgba(255, 255, 255, 0.87);
-    background-color: #0f0f0f;
+    color: #fff7e8;
+    background-color: #1d1411;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 }
 
 #app {

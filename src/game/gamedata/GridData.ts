@@ -1,6 +1,7 @@
 import { Callbacks, Room } from "@colyseus/sdk";
 import { Cell } from "./Cell";
 import { MyRoomState } from "../../schemas/MyRoomState";
+import { StateCallbackStrategy } from "@colyseus/schema";
 
 export interface GridDataConfig {
     room: Room<MyRoomState>;
@@ -21,6 +22,9 @@ export class GridData {
     public readonly room: Room<MyRoomState>;
     private readonly cells: Cell[][];
 
+    private destroyed = false;
+    
+
     constructor(config: GridDataConfig) {
         if (config.width <= 0 || config.height <= 0) {
             throw new Error("GridData width and height must be greater than 0.");
@@ -38,6 +42,11 @@ export class GridData {
 
         this.cells = this.createCells(config.collision);
         this.subscribeToDroppedItems();
+
+        this.cells = this.createCells(config.collision);
+    
+    
+    
     }
 
     private subscribeToDroppedItems(): void {
@@ -97,6 +106,21 @@ export class GridData {
         }
         return this.cells[row][col];
     }
+    public destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+   
+
+    // Clear cells
+    for (const row of this.cells) {
+      for (const cell of row) {
+        cell.sprite?.destroy();
+        cell.sprite = undefined;
+        cell.itemsList.length = 0;
+      }
+    }
+  }
 
 }
 

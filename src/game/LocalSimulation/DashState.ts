@@ -28,6 +28,7 @@ export class DashState extends State {
         context.state.state=StateCode.dash;
         context.state.itemcode=ItemCode.none;
         context.state.stateTimer=timming.dash;
+        context.timer=0;
         
     }
     public update(stateMachine: StateMachine,dt:number): void {

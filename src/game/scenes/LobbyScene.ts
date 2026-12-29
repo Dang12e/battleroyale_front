@@ -48,7 +48,9 @@ export class LobbyScene extends Scene {
   }
 
   create(): void {
-    this.apiClient=new ApiClient("https://kma-backend.onrender.com/");
+    const url=import.meta.env.VITE_SERVER_URL;
+    const ticketserver=import.meta.env.VITE_TICKET_SERVER_URL;
+    this.apiClient=new ApiClient(ticketserver);
     const parent = this.game.scale.parent;
     if (!(parent instanceof HTMLElement)) {
       throw new Error('LobbyScene requires an HTMLElement scale parent.');
@@ -58,7 +60,7 @@ export class LobbyScene extends Scene {
     if (!html) {
       throw new Error(`Missing cached HTML for key "${LOBBY_HTML_KEY}".`);
     }
-    this.client=new Client("http://localhost:2567");
+    this.client=new Client(url);
 
     this.ui = new LobbyController(parent, html);
     this.ui.open();

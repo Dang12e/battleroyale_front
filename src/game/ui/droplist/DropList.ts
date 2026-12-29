@@ -49,12 +49,14 @@ export class DropListUI extends GameObjects.Container {
       options.scene.add.existing(this);
     }
 
-    this.quickPickupHint = options.scene.add.text(0, 0, "Press E to quickly pick up", {
-      fontFamily: "VT323, monospace",
-      fontSize: "16px",
-      color: "#ffe29a",
-      stroke: "#101820",
-      strokeThickness: 3,
+    this.quickPickupHint = options.scene.add.text(0, 0, "Nhấn E để nhặt nhanh", {
+      fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+      fontSize: "13px",
+      fontStyle: "bold",
+      color: "#ffd979",
+      stroke: "#1d1411",
+      strokeThickness: 4,
+      resolution: 2,
     }).setOrigin(0, 0);
     this.quickPickupHint.setVisible(false);
     this.add(this.quickPickupHint);
@@ -155,8 +157,13 @@ export class DropListUI extends GameObjects.Container {
 
       const label = this.scene.add
         .text(this.cardHeight + 6, this.cardHeight / 2, "", {
-          fontSize: "14px",
-          color: "#ffffff",
+          fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+          fontSize: "13px",
+          fontStyle: "bold",
+          color: "#fffcf5",
+          stroke: "#1d1411",
+          strokeThickness: 3,
+          resolution: 2,
         })
         .setOrigin(0, 0.5);
 
