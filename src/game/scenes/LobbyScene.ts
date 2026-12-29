@@ -7,7 +7,9 @@ import { GameStateCode, MyRoomState } from '../../schemas/MyRoomState';
 
 const LOBBY_HTML_KEY = 'lobbyHtml';
 const LOBBY_HTML_URL = '/assets/ui/lobby.html';
-
+interface IsDisconnectedData {
+  isDisconnected: boolean;
+}
 function getRequestErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof HttpError) {
     if (
@@ -47,7 +49,8 @@ export class LobbyScene extends Scene {
     }
   }
 
-  create(): void {
+  create(isDisconnected:IsDisconnectedData): void {
+    
     const url=import.meta.env.VITE_SERVER_URL;
     const ticketserver=import.meta.env.VITE_TICKET_SERVER_URL;
     this.apiClient=new ApiClient(ticketserver);
@@ -77,7 +80,10 @@ export class LobbyScene extends Scene {
     } else if (token) {
       void this.restoreAccountName(token);
     }
-
+   if(isDisconnected?.isDisconnected)
+   {
+    this.ui.showErrorAlert('Mất kết nối với server.', 'Lỗi kết nối');
+   }
   }
 
   private bindEvents(){

@@ -39,7 +39,7 @@ export class StateMachine{
     
     if(reconciledState&&reconciledState.stateCode!==this.currentState.stateCode)
     {
-      console.log(`Current state: ${this.currentState.stateCode}, Reconciled state: ${reconciledState?.stateCode}`);
+      
       
       this.currentState.exit(this);
       this.currentState=reconciledState;

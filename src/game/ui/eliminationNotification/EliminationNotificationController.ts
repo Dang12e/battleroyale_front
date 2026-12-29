@@ -13,6 +13,8 @@ interface EliminatePayload {
   player?: string;
   victim?: string;
   by?: string;
+  playerid?: string;
+  victimid?: string;
 }
 
 interface EliminationNotificationOptions {
@@ -73,18 +75,13 @@ export class EliminationNotification {
       "eliminate",
       (payload) => {
         if (this.isDestroyed || this.room !== room || !payload) return;
-
+        
         const victimName = payload.victim?.trim() || "Player";
 
         // Tìm người bị loại để xác định có phải local player không.
-        let victimId: string | undefined;
+        const victimId=payload.victimid?.trim()||'';
 
-        for (const player of room.state.players) {
-          if (player?.name === victimName) {
-            victimId = player.sessionId;
-            break;
-          }
-        }
+        
 
         const isLocal = victimId === room.sessionId;
 
@@ -92,7 +89,7 @@ export class EliminationNotification {
           payload.by === "the zone"
             ? "Vòng bo"
             : payload.player?.trim() || payload.by?.trim() || undefined;
-
+        console.log(`EliminationNotification: victim=${victimName}, killer=${killerName}, isLocal=${isLocal}`);
         const title = isLocal
           ? killerName
             ? `Bạn đã bị loại bởi "${killerName}"`

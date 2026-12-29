@@ -124,6 +124,12 @@ export class BattleRoyale extends Scene {
     this.vignette=new VignetteController(new ScreenVignette(this,{layer:this.gamelayers.getUiRoot()}),room);
     
     this.loadingOverlay = new LoadingOverlay(this, this.gamelayers.getUiRoot());
+    room.onDrop((code, reason) => {
+      this.loadingOverlay.show("Disconnected", `Mất kết nối với server: ${code} - ${reason}`);
+    });
+    room.onReconnect(() => {
+      this.loadingOverlay.hide();
+    });
     
     
     this.loadingOverlay.show("Preparing match...", "Binding room state...");

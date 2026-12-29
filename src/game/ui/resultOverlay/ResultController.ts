@@ -10,6 +10,10 @@ export class ResultController{
     constructor(private resultOverlay:ResultOverlay,room :Room<MyRoomState>,private scene:Scene)
     {
         const elements =this.resultOverlay.mount();
+        room.onLeave(()=>{
+            this.resultOverlay.unmount();
+            this.scene.scene.start('LobbyScene',{isDisconnected:true});
+        })
         elements.backLobbyBtn?.addEventListener('click',()=>
         {
              this.resultOverlay.unmount();
