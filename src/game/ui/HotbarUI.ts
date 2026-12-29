@@ -135,24 +135,32 @@ export class HotbarUI extends GameObjects.Container {
 
       const durabilityText = this.scene.add
         .text(this.slotSize - 4, this.slotSize - 3, "", {
+          fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
           fontSize: "13px",
           fontStyle: "bold",
-          color: "#ffffff",
+          color: "#fffcf5",
+          stroke: "#1d1411",
+          strokeThickness: 3,
+          resolution: 2,
         })
         .setOrigin(1, 1);
 
       const equipText = this.scene.add
         .text(4, 2, "E", {
-          fontSize: "20px",
+          fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
+          fontSize: "16px",
           fontStyle: "bold",
-          color: "#e74c3c",
+          color: "#ffd979",
+          stroke: "#8b0d26",
+          strokeThickness: 4,
+          resolution: 2,
         })
         .setOrigin(0, 0)
         .setVisible(false);
 
       const selectFrame = this.scene.add
         .graphics()
-        .lineStyle(3, 0xffd43b, 1)
+        .lineStyle(3, 0xffd979, 1)
         .strokeRect(1.5, 1.5, this.slotSize - 3, this.slotSize - 3)
         .setVisible(false);
 

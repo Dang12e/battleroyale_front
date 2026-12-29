@@ -10,14 +10,21 @@ export class Preloader extends Scene
     init ()
     {
         const { width, height } = this.scale;
-        this.add.rectangle(0, 0, width, height, 0x0b0f17).setOrigin(0);
-        this.add.text(width / 2, height / 2 - 36, 'Loading game assets...', {
-            fontFamily: 'monospace',
-            fontSize: '22px',
-            color: '#f8fafc',
+        this.add.rectangle(0, 0, width, height, 0x1d1411).setOrigin(0);
+        this.add.text(width / 2, height / 2 - 44, 'KMA BATTLE ROYALE', {
+            fontFamily: '"VT323", monospace',
+            fontSize: '42px',
+            color: '#ffd979',
         }).setOrigin(0.5);
-        this.add.rectangle(width / 2, height / 2 + 12, 468, 32).setStrokeStyle(1, 0xffffff);
-        const bar = this.add.rectangle(width / 2 - 230, height / 2 + 12, 4, 28, 0xffffff);
+        this.add.text(width / 2, height / 2 - 14, 'Đang tải tài nguyên...', {
+            fontFamily: '"Be Vietnam Pro", system-ui, sans-serif',
+            fontSize: '15px',
+            fontStyle: 'bold',
+            color: '#fff7e8',
+        }).setOrigin(0.5);
+        this.add.rectangle(width / 2 + 4, height / 2 + 22, 468, 32, 0x0d0907);
+        this.add.rectangle(width / 2, height / 2 + 18, 468, 32, 0x2f211b).setStrokeStyle(3, 0xd8a63c);
+        const bar = this.add.rectangle(width / 2 - 230, height / 2 + 18, 4, 24, 0x8b0d26);
         bar.setOrigin(0, 0.5);
 
         //  Use the 'progress' event emitted by the LoaderPlugin to update the loading bar
