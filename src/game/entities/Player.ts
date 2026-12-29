@@ -39,17 +39,16 @@ export class Player extends GameObjects.Container {
 
     // Replay one-shot animations when they finish so they never
     // sit on their last frame while the state is still active.
-    this.onAnimCompleteBound = (anim) => {
-  if (this.currentRepeat !== 0) return;
-  if (anim.key !== this.currentAnim) return;
-  // về idle thay vì replay
-  this.currentAnim = this.texturePrefix + 'idle_';
-  this.currentRepeat = -1;
-  this.sprite.play({ key: this.currentAnim, repeat: -1 });
-}
-// Xoá:
+ this.onAnimCompleteBound = (anim) => {
+    if (this.currentRepeat !== 0) return;
+    if (anim.key !== this.currentAnim) return;
+    this.currentAnim = this.texturePrefix + 'idle_';
+    this.currentRepeat = -1;
+    this.sprite.play({ key: this.currentAnim, repeat: -1 });
+  };
+  this.sprite.on('animationcomplete', this.onAnimCompleteBound);
 
-// và xoá luôn destroy: this.sprite.off(...)
+
 }
 
   /**
@@ -58,19 +57,24 @@ export class Player extends GameObjects.Container {
    * @param repeat   -1 = loop, 0 = one-shot
    */
   public playAnim(animKey: string, _timer = 0, repeat = -1): void {
-   
-    const anim = this.texturePrefix + animKey;
-    if (this.currentAnim === anim && this.currentRepeat === repeat) return;
+  const anim = this.texturePrefix + animKey;
+  const same = this.currentAnim === anim && this.currentRepeat === repeat;
 
-    this.currentAnim = anim;
-    this.currentRepeat = repeat;
-    this.sprite.stop();
-    this.sprite.play({ key: anim, repeat:repeat});
-    if(repeat!=0) return;
-    this.sprite.anims.timeScale = this.sprite.anims.duration > 0
-  ? this.sprite.anims.duration / (_timer*1000)
-  : 1;
-  }
+  // Loops: skip if already running with the same key.
+  // One‑shots: skip only while they are still playing.
+  if (same && (repeat !== 0 || this.sprite.anims.isPlaying)) return;
+
+  this.currentAnim = anim;
+  this.currentRepeat = repeat;
+  this.sprite.stop();
+  this.sprite.play({ key: anim, repeat });
+
+  if (repeat !== 0) return;
+  const dur = this.sprite.anims.duration;
+  this.sprite.anims.timeScale = dur > 0 && _timer > 0
+    ? dur / (_timer * 1000)
+    : 1;
+}
 
   public flashDamage(): void {
     this.damageFlashTimer?.remove();
