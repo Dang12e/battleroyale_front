@@ -18,17 +18,22 @@ export class ClientPrediction {
     room: Room,
     private readonly applyInput: ApplyPlayerInputFn
   ) {
-    this.predict = Predict.get(room, { mode: "lerp", delay: 120 });
+    this.predict = Predict.get(room, { mode: "lerp", delay: 80 });
     this.roomInput = room.input({ type: PlayerInput });
     this.predict.attachAll("players", { mode: "lerp", fields: ["x", "y"] });
   }
 
   public init(self: PlayerState) {
+    let lastTime = performance.now();
     this.reconcilerHandle = this.predict.reconciler(self, {
       input: this.roomInput,
       step: (ctx, state, cmd) => {
-        this.applyInput(state, cmd, ctx.dt);
-      },
+      const now = performance.now();
+      const dt = (now - lastTime) / 1000;
+      lastTime = now;
+
+      this.applyInput(state, cmd, dt);
+    },
       smoothMs: 65,
     });
 

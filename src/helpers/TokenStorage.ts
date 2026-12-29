@@ -2,51 +2,37 @@ const TOKEN_KEY = 'frostfall_auth_token';
 const ACCOUNT_NAME_KEY = 'frostfall_auth_name';
 const MATCHMAKING_KEY = 'frostfall_matchmaking_active';
 
+let storedToken: string | null = null;
+let accountName: string | null = null;
+
+try {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(ACCOUNT_NAME_KEY);
+} catch {
+  // Ignore unavailable browser storage; auth data is kept in memory only.
+}
+
 export const tokenStorage = {
   get(): string | null {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
+    return storedToken;
   },
   set(token: string): void {
-    try {
-      localStorage.setItem(TOKEN_KEY, token);
-    } catch {
-      // Bỏ qua nếu trình duyệt chặn storage
-    }
+    storedToken = token;
   },
   clear(): void {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // Bỏ qua
-    }
+    storedToken = null;
   },
 };
 
 export const accountNameStorage = {
   get(): string | null {
-    try {
-      return localStorage.getItem(ACCOUNT_NAME_KEY);
-    } catch {
-      return null;
-    }
+    return accountName;
   },
   set(name: string): void {
-    try {
-      localStorage.setItem(ACCOUNT_NAME_KEY, name);
-    } catch {
-      // Bỏ qua nếu trình duyệt chặn storage
-    }
+    accountName = name;
   },
   clear(): void {
-    try {
-      localStorage.removeItem(ACCOUNT_NAME_KEY);
-    } catch {
-      // Bỏ qua
-    }
+    accountName = null;
   },
 };
 

@@ -1,5 +1,5 @@
-import { Callbacks, Predict, Room } from "@colyseus/sdk";
-import { Events, Scene, Scenes } from "phaser";
+import { Predict, Room } from "@colyseus/sdk";
+import { Scene, Scenes } from "phaser";
 import { ClientPrediction } from "../ClientPrediction/ClientPrediction";
 import { AnimRegistry } from "../Animation/AnimRegistery";
 import { InputHandler } from "../input/InputHandler";
@@ -26,12 +26,10 @@ import { LoadingOverlay } from "../ui/LoadingOverlay";
 
 
 
-import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 import { GameSceneData } from "./LobbyScene";
 import { VignetteController } from "../ui/damagevignette/VignetteController";
 import { DropListController } from "../ui/droplist/DropListController";
 import { EliminationNotification } from "../ui/eliminationNotification/EliminationNotificationController";
-import { EliminationNotificationText } from "../ui/eliminationNotification/EliminationNotificationText";
 import { ItemProgressBarController } from "../ui/itemprogressBar/ItemProgressBarController";
 import { HealthAleartController } from "../ui/lowhealthAleart/HealAleartController";
 import { ResultController } from "../ui/resultOverlay/ResultController";
@@ -42,6 +40,10 @@ import { ItemProgressBar } from "../ui/itemprogressBar/ItemUseProgressBar";
 import { LowHealthAlert } from "../ui/lowhealthAleart/LowHealthAleart";
 import { ResultOverlay } from "../ui/resultOverlay/ResultOverlay";
 import { GameStateListener } from "../gamestatelistener/GameStateListener";
+import { KillAliveDisplay } from "../ui/KillAliveDisplay/KillAliveDisplay";
+import { KillAliveController } from "../ui/KillAliveDisplay/KillAliveDisplayController";
+import { SafeZonePointerController } from "../ui/safeZonePointer/SafeZonePoinerController";
+import { DataEventEmitter } from "../eventEmitter/EventEmiter";
 
 
 export class BattleRoyale extends Scene {
@@ -76,6 +78,8 @@ export class BattleRoyale extends Scene {
   private toast!:ToastController;
   private hotbarUI!:HotbarUI;
   private gameStateListener:GameStateListener;
+  private killAliveController:KillAliveController;
+  private safeZonePointerController!:SafeZonePointerController;
   
   constructor() {
     super("BattleRoyale");
@@ -84,7 +88,7 @@ export class BattleRoyale extends Scene {
   create(data: GameSceneData) {
    
     
-    
+    DataEventEmitter.reset();
     this.gamelayers=new GameLayers(this,'UI',{zoom:3});
     if (!data?.room) {
       throw new Error("[BattleRoyale] A joined room must be passed from LobbyScene.");
@@ -159,13 +163,14 @@ this.hotbarUI.init(); // nếu class của bạn có hàm init()
       cellSize:mapJson.tilewidth,
       collision:collisionGrid.grid
     })
-    this.itemrenderer=new ItemRenderer(this.map,new ChestSpritePool(
+    const spritepool=new ChestSpritePool(
       this,
       'chest',
       10,
       undefined,
       this.gamelayers.getWorldRoot()
-    ));
+    )
+    this.itemrenderer=new ItemRenderer(this.map,spritepool);
     this.animRegister=new AnimRegistry(this.game);
     this.animRegister.load();
     this.safezoneView=new SafeZoneView(room,this,this.map.width*this.map.cellSize,this.map.height*this.map.cellSize,this.gamelayers.getWorldRoot(),
@@ -224,6 +229,27 @@ this.droplistUI = new DropListUI({
 this.droplistUI.init();
 this.droplistController = new DropListController(this.droplistUI, this.gridData, this.hotBarData, room, this);
     this.gameStateListener=new GameStateListener(room,this.loadingOverlay);
+    const display = new KillAliveDisplay(this, {
+            width: 240,
+            height: 92,
+            padding: 16,
+            anchor: 'bottom-right',
+            layer: this.gamelayers.getUiRoot(),
+        });
+
+        this.killAliveController = new KillAliveController(display, this.room);
+
+    this.safeZonePointerController =
+    new SafeZonePointerController({
+        scene: this,
+        layer: this.gamelayers.getWorldRoot(),
+        room: this.room,
+        orbitRadius: 45,
+        minTargetDistance: 200,
+        size: 12,
+        color: 0xffcc33
+    });
+    
    
     room.send("ready");
     if (room.state.gamestate === GameStateCode.WAITING_CLIENT) {
@@ -232,6 +258,9 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.events.once(Scenes.Events.SHUTDOWN,()=>
     {
       this.room.leave();
+      this.itemrenderer.destroy();
+      this.gridData.destroy();
+      spritepool.destroy();
     })
     
   }
@@ -259,7 +288,6 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.playerRenderer.update();
     this.vfxRenderer?.update(_time);
     this.InputHandler.update(_time,delta);
-    this.playerRenderer.update();
     this.hoverTargetUI?.update();
     this.vfxRenderer?.update(_time);
     this.safezoneView.update(_time);
@@ -267,6 +295,30 @@ this.droplistController = new DropListController(this.droplistUI, this.gridData,
     this.lowhealthAleart.update(delta);
     this.itemprogressController.update(delta,this.playerRenderer.getLocalPlayer());
     this.gameStateListener.update();
+    this.killAliveController.update();
+    this.safeZonePointerController.update();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     
   }
   

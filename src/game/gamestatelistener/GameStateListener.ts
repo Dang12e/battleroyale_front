@@ -12,6 +12,7 @@ export class GameStateListener{
     if(this.room.state.gamestate==GameStateCode.PLAYING)
     {
         this.loadingOverlay.hide();
+        
     }
    }
 }

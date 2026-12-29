@@ -32,12 +32,18 @@ export class StateMachine{
 
   public update(state:PlayerState,input:Data<PlayerInputType>,dt:number)
   {
-    this.context={state,input,hotbar:this.hotbar,gridData:this.gridData};
+    const timer=this.context?.timer?? 0;
+   
+    this.context={state:state,input:input,hotbar:this.hotbar,gridData:this.gridData,timer:timer};
     const reconciledState=this.knownStates.find(candidate=>candidate.stateCode===state.state);
+    
     if(reconciledState&&reconciledState.stateCode!==this.currentState.stateCode)
     {
+      console.log(`Current state: ${this.currentState.stateCode}, Reconciled state: ${reconciledState?.stateCode}`);
+      
       this.currentState.exit(this);
       this.currentState=reconciledState;
+      this.currentState.enter(this);
     }
 
     this.currentState.handleTransition(this);
@@ -51,6 +57,7 @@ export class StateMachine{
   }
   public endState()
   {
+   
    this.changeState(this.defaultState);
   }
   public getContext()
@@ -67,5 +74,6 @@ export interface Context{
     input:Data<PlayerInputType>,
     state:PlayerState,
     hotbar:HotbarData,
-    gridData:GridData
+    gridData:GridData,
+    timer:number
 }
