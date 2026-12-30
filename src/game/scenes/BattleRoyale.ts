@@ -129,6 +129,7 @@ export class BattleRoyale extends Scene {
     });
     room.onReconnect(() => {
       this.loadingOverlay.hide();
+      console.log("[BattleRoyale] Reconnected to the room.");
     });
     
     

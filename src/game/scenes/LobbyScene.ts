@@ -80,7 +80,8 @@ export class LobbyScene extends Scene {
     } else if (token) {
       void this.restoreAccountName(token);
     }
-   if(isDisconnected?.isDisconnected)
+    
+   if(isDisconnected&&isDisconnected.isDisconnected ===true)
    {
     this.ui.showErrorAlert('Mất kết nối với server.', 'Lỗi kết nối');
    }
